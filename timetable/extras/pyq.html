@@ -1,0 +1,471 @@
+<div id="rgpv-widget-root">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+
+    <style>
+        /* CSS RESET & SCOPING: Applies only inside #rgpv-widget-root */
+        #rgpv-widget-root {
+            font-family: system-ui, -apple-system, sans-serif;
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 10px;
+            background: #fff;
+            box-sizing: border-box;
+            position: relative;
+            line-height: 1.5;
+            color: #1e293b;
+            text-align: left;
+        }
+
+        #rgpv-widget-root * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #rgpv-widget-root header { padding: 0 0 10px 0; text-align: center; position: relative; border: none; background: none; }
+        
+        #rgpv-widget-root .nav-title { 
+            font-size: 19px; 
+            font-weight: 800; 
+            margin: 0; 
+            background: linear-gradient(135deg, #4f46e5, #9333ea); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            display: inline-block; 
+            line-height: 1.2; 
+        }
+
+        #rgpv-widget-root .sub-title { 
+            font-size: 8px; 
+            color: #64748b; 
+            font-weight: 700; 
+            text-transform: uppercase; 
+            display: block; 
+            margin-top: 2px; 
+        }
+
+        #rgpv-widget-root .clear-btn { 
+            position: absolute; right: 0; top: 0; 
+            background: #fee2e2; color: #ef4444; 
+            border: 1px solid #fecaca; 
+            width: 24px; height: 24px; 
+            border-radius: 50%; 
+            display: none; 
+            align-items: center; justify-content: center; 
+            font-size: 14px; cursor: pointer; font-weight: bold; 
+            z-index: 5;
+        }
+
+        #rgpv-widget-root .controls { padding: 8px 0; }
+        
+        #rgpv-widget-root .filter-card { 
+            background: #fff; 
+            border-radius: 10px; 
+            padding: 10px; 
+            border: 1px solid #f1f5f9; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05); 
+        }
+
+        #rgpv-widget-root select { 
+            width: 100%; padding: 6px; 
+            border-radius: 6px; 
+            border: 1px solid #e2e8f0; 
+            font-size: 11px; font-weight: 600; 
+            margin-bottom: 8px; 
+            background: #fff; outline: none; 
+            color: #333;
+            height: auto;
+            display: block;
+        }
+
+        #rgpv-widget-root .year-scroller { 
+            display: flex; overflow-x: auto; 
+            gap: 4px; padding-bottom: 4px; 
+            scrollbar-width: none; 
+        }
+        #rgpv-widget-root .year-scroller::-webkit-scrollbar { display: none; }
+
+        #rgpv-widget-root .year-item { 
+            flex: 0 0 auto; 
+            padding: 5px 12px; 
+            background: #f8fafc; 
+            border-radius: 15px; 
+            font-size: 10px; font-weight: 700; 
+            color: #64748b; 
+            cursor: pointer; 
+            border: 1px solid #f1f5f9; 
+            transition: all 0.2s;
+        }
+        #rgpv-widget-root .year-item.active { 
+            background: #4f46e5; color: #fff; border-color: #4f46e5; 
+        }
+
+        #rgpv-widget-root .search-btn { 
+            width: 100%; padding: 10px; 
+            background: #1e293b; color: white; 
+            border: none; border-radius: 6px; 
+            font-weight: 700; font-size: 12px; 
+            margin-top: 5px; cursor: pointer; 
+        }
+        #rgpv-widget-root .search-btn:hover { opacity: 0.9; }
+
+        #rgpv-widget-root #paper-results { padding: 0 0 20px 0; }
+
+        #rgpv-widget-root .res-item { 
+            background: #fff; 
+            border-radius: 12px; 
+            padding: 10px; 
+            margin-bottom: 10px; 
+            display: flex; gap: 8px; 
+            border: 1px solid #edf2f7; 
+            align-items: center; 
+        }
+        
+        #rgpv-widget-root .thumb-box { 
+            width: 45px; height: 60px; 
+            background: #f8fafc; 
+            border-radius: 4px; 
+            overflow: hidden; 
+            flex-shrink: 0; 
+            border: 1px solid #e2e8f0; 
+            position: relative; 
+            cursor: pointer; 
+        }
+        #rgpv-widget-root .thumb-box img { width: 100%; height: 100%; object-fit: cover; border: none; margin: 0; padding: 0; }
+        
+        #rgpv-widget-root .thumb-overlay { 
+            position: absolute; bottom: 0; width: 100%; 
+            background: rgba(0,0,0,0.6); color: white; 
+            font-size: 6px; text-align: center; 
+            padding: 2px 0; font-weight: bold; 
+        }
+
+        #rgpv-widget-root .info-box { flex-grow: 1; min-width: 0; }
+        
+        #rgpv-widget-root .res-subject { 
+            font-weight: 700; font-size: 12px; 
+            color: #1e293b; margin-bottom: 1px; 
+            white-space: nowrap; overflow: hidden; 
+            text-overflow: ellipsis; 
+        }
+        
+        #rgpv-widget-root .res-meta { font-size: 9px; color: #94a3b8; font-weight: 600; margin-bottom: 6px; }
+        
+        #rgpv-widget-root .btn-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
+        
+        #rgpv-widget-root .action-btn { 
+            padding: 6px 0; color: white !important; 
+            text-decoration: none; border-radius: 4px; 
+            font-size: 8px; font-weight: 800; 
+            text-align: center; border: none; 
+            cursor: pointer; display: block; margin: 0;
+            line-height: normal;
+        }
+        
+        #rgpv-widget-root .modal-overlay { 
+            display: none; 
+            position: fixed;
+            top: 0; left: 0; 
+            width: 100vw; height: 100vh; 
+            background: rgba(0,0,0,0.8); 
+            z-index: 99999; 
+            flex-direction: column; 
+            justify-content: center;
+            align-items: center;
+        }
+
+        #rgpv-widget-root .modal-content {
+            width: 95%; max-width: 600px; height: 80vh;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex; flex-direction: column;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        #rgpv-widget-root .modal-header { 
+            background: #fff; padding: 10px; 
+            display: flex; justify-content: space-between; 
+            align-items: center; border-bottom: 1px solid #eee;
+        }
+
+        #rgpv-widget-root #pdf-frame { flex-grow: 1; border: none; width: 100%; height: 100%; background: #eee; }
+        
+        #rgpv-widget-root .no-link-msg { 
+            background: #fef2f2; color: #991b1b; 
+            padding: 6px; border-radius: 6px; 
+            text-align: center; font-size: 9px; 
+            font-weight: 700; border: 1px solid #fecaca; 
+            width: 100%; 
+        }
+    </style>
+
+    <header>
+        <div>
+            <h1 class="nav-title">EX Branch RGPV PYQ</h1>
+            <span class="sub-title">Electrical and electronics engineering</span>
+        </div>
+        <div id="w-clear-all" class="clear-btn" onclick="ExBranchTool.clearResults()">✕</div>
+    </header>
+
+    <div class="controls">
+        <div class="filter-card">
+            
+            <select id="w-sem" onchange="ExBranchTool.onSemChange()">
+                <option value="1">Semester 1</option>
+                <option value="2">Semester 2</option>
+                <option value="3" selected="">Semester 3</option>
+                <option value="4">Semester 4</option>
+                <option value="5">Semester 5</option>
+                <option value="6">Semester 6</option>
+                <option value="7">Semester 7</option>
+                <option value="8">Semester 8</option>
+            </select>
+            <div class="year-scroller" id="w-years">
+                <div style="font-size:10px; color:#94a3b8; padding:5px;">Loading available years...</div>
+            </div>
+            <button class="search-btn" onclick="ExBranchTool.fetchData()">FIND ALL PAPERS</button>
+        </div>
+    </div>
+
+    <div id="paper-results"></div>
+
+    <div id="w-preview-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span id="w-modal-title" style="font-weight:bold; font-size:12px; color:#1e293b;">Preview</span>
+                <button onclick="ExBranchTool.closePrev()" style="background:#ef4444; color:white; border:none; padding:5px 12px; border-radius:4px; font-size:10px; font-weight:bold; cursor:pointer;">CLOSE</button>
+            </div>
+            <iframe id="pdf-frame"></iframe>
+        </div>
+    </div>
+
+    <script>
+        window.ExBranchTool = (function() {
+            let selY = "", allPapers = []; 
+            const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTx6XPewN0z4bHbmDmejw9bwO0VLoC52DgSeqw-1gvPRY7anRhUb1KC1QcMlzdp8yWdGs9ANNxn-L3M/pub?output=csv';
+
+            function initApp() {
+                if(typeof Papa === 'undefined') {
+                    setTimeout(initApp, 500);
+                    return;
+                }
+                Papa.parse(CSV_URL + "&cb=" + new Date().getTime(), {
+                    download: true, header: true, skipEmptyLines: true,
+                    complete: (r) => { 
+                        allPapers = r.data.filter(row => row && row.Subject && row.PDF_URL); 
+                        buildDynamicYears(); 
+                    }
+                });
+            }
+
+            // Dynamically build year options based ONLY on what is available for the selected semester
+            function buildDynamicYears() {
+                const yc = document.getElementById('w-years');
+                if(!yc) return;
+                yc.innerHTML = ''; 
+                
+                const currentSem = document.getElementById('w-sem').value;
+
+                // Filter papers belonging strictly to the currently selected semester
+                const semPapers = allPapers.filter(p => {
+                    if(!p || !p.Sem_Type) return false;
+                    let semList = String(p.Sem_Type).split(',').map(i=>i.trim());
+                    return semList.includes(currentSem);
+                });
+
+                let uniqueYears = [];
+                semPapers.forEach(p => {
+                    if(p && p.Year) {
+                        let y = String(p.Year).trim();
+                        if(y && !uniqueYears.includes(y)) {
+                            uniqueYears.push(y);
+                        }
+                    }
+                });
+
+                // Sort descending
+                uniqueYears.sort((a, b) => b.localeCompare(a, undefined, {numeric: true}));
+
+                if(uniqueYears.length === 0) {
+                    yc.innerHTML = `<div style="font-size:10px; color:#94a3b8; padding:5px;">No papers uploaded for Sem ${currentSem}</div>`;
+                    selY = "";
+                    return;
+                }
+
+                selY = uniqueYears[0];
+
+                uniqueYears.forEach((y, idx) => {
+                    const d = document.createElement('div');
+                    d.className = `year-item ${idx === 0 ? 'active' : ''}`;
+                    d.innerText = y; 
+                    d.onclick = function(){ 
+                        document.querySelectorAll('#rgpv-widget-root .year-item').forEach(i=>i.classList.remove('active'));
+                        this.classList.add('active'); 
+                        selY = y; 
+                    };
+                    yc.appendChild(d);
+                });
+            }
+
+            // Triggered whenever the user changes the semester dropdown
+            function onSemChange() {
+                clearResults();
+                buildDynamicYears();
+            }
+
+            function fetchData() {
+                const resBox = document.getElementById('paper-results');
+                if (allPapers.length > 0) {
+                    runSearch();
+                    return;
+                }
+
+                resBox.innerHTML = `<div style="text-align:center; padding:10px; font-size:10px; font-weight:bold; color:#666;">Loading database...</div>`;
+                if(typeof Papa === 'undefined') {
+                    resBox.innerHTML = `<div style="text-align:center; color:red; font-size:10px;">Error: Library not loaded. Please refresh.</div>`;
+                    return;
+                }
+
+                Papa.parse(CSV_URL + "&cb=" + new Date().getTime(), {
+                    download: true, header: true, skipEmptyLines: true,
+                    complete: (r) => { 
+                        allPapers = r.data.filter(row => row && row.Subject && row.PDF_URL); 
+                        buildDynamicYears();
+                        runSearch(); 
+                    },
+                    error: () => { resBox.innerHTML = "Error fetching data."; }
+                });
+            }
+
+            function runSearch() {
+                const s = document.getElementById('w-sem').value;
+                const res = document.getElementById('paper-results');
+                res.innerHTML = "";
+                
+                if(!selY) {
+                    res.innerHTML = `<div style="text-align:center; padding:15px; color:#94a3b8; font-size:10px;">No papers available for selection.</div>`;
+                    return;
+                }
+
+                const filtered = allPapers.filter(p => {
+                    if(!p || !p.Year || !p.Sem_Type) return false;
+                    let yr = String(p.Year).trim();
+                    let semList = String(p.Sem_Type).split(',').map(i=>i.trim());
+                    return yr === selY && semList.includes(s);
+                });
+
+                if(filtered.length === 0) {
+                    res.innerHTML = `<div style="text-align:center; padding:15px; color:#94a3b8; font-size:10px;">No papers found for ${selY} (Sem ${s}).</div>`;
+                    return;
+                }
+
+                const clearBtn = document.getElementById('w-clear-all');
+                if(clearBtn) clearBtn.style.display = 'flex';
+
+                filtered.forEach(p => {
+                    let val = (p.PDF_URL || "").trim();
+                    let isLink = val.toLowerCase().startsWith("http");
+                    const div = document.createElement('div');
+                    div.className = 'res-item';
+
+                    if (isLink) {
+                        let fId = "";
+                        try {
+                            if(val.includes('id=')) fId = val.split('id=')[1].split('&')[0];
+                            else if(val.includes('/d/')) fId = val.split('/d/')[1].split('/')[0];
+                        } catch(e) { fId = ""; }
+
+                        const fileName = `${p.Code}_${p.Subject}_${p.Year}.pdf`.replace(/\s+/g, '_');
+                        
+                        div.innerHTML = `
+                            <div class="thumb-box" onclick="ExBranchTool.openPrev('${fId}', '${p.Subject.replace(/'/g, "\\'")}')">
+                                <img src="https://drive.google.com/thumbnail?id=${fId}&sz=w200" onerror="this.src='https://via.placeholder.com/45x60?text=PDF'">
+                                <div class="thumb-overlay">PREVIEW</div>
+                            </div>
+                            <div class="info-box">
+                                <div class="res-subject">${p.Subject}</div>
+                                <div class="res-meta">${p.Code} | SEM: ${s} | ${p.Year}</div>
+                                <div class="btn-row">
+                                    <a href="${val}" class="action-btn" style="background:#6366f1" target="_blank">VIEW</a>
+                                    <button onclick="ExBranchTool.forceDownloadPDF('${fId}', '${fileName}', this)" class="action-btn" style="background:#10b981">DOWNLOAD</button>
+                                    <button onclick="ExBranchTool.shareLink('${val}', '${p.Subject.replace(/'/g, "\\'")}', '${p.Code}', '${s}', '${p.Year}')" class="action-btn" style="background:#f59e0b">SHARE</button>
+                                </div>
+                            </div>`;
+                    } else {
+                        div.innerHTML = `<div style="width:100%"><div class="res-subject">${p.Subject}</div><div class="res-meta">${p.Code} | SEM: ${s} | ${p.Year}</div><div class="no-link-msg">${val || 'Not available'}</div></div>`;
+                    }
+                    res.appendChild(div);
+                });
+            }
+
+            function clearResults() {
+                document.getElementById('paper-results').innerHTML = "";
+                const clearBtn = document.getElementById('w-clear-all');
+                if(clearBtn) clearBtn.style.display = 'none';
+                closePrev();
+            }
+
+            async function forceDownloadPDF(fileId, fileName, btn) {
+                const originalText = btn.innerText;
+                btn.innerText = "⏳..."; 
+                btn.disabled = true;
+
+                const downloadUrl = `https://drive.google.com/uc?export=download&id=${fileId}`;
+                
+                try {
+                    const response = await fetch(downloadUrl);
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    const blob = await response.blob();
+                    const blobUrl = window.URL.createObjectURL(blob);
+                    
+                    const tempLink = document.createElement('a');
+                    tempLink.href = blobUrl;
+                    tempLink.download = fileName;
+                    document.body.appendChild(tempLink);
+                    tempLink.click();
+                    document.body.removeChild(tempLink);
+                    window.URL.revokeObjectURL(blobUrl);
+                } catch (error) {
+                    window.location.href = downloadUrl;
+                } finally {
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                }
+            }
+
+            function openPrev(id, title) {
+                const modal = document.getElementById('w-preview-modal');
+                const frame = document.getElementById('pdf-frame');
+                if(modal && frame) {
+                    frame.src = `https://drive.google.com/file/d/${id}/preview`;
+                    modal.style.display = 'flex';
+                    document.getElementById('w-modal-title').innerText = title;
+                }
+            }
+
+            function closePrev() {
+                const modal = document.getElementById('w-preview-modal');
+                const frame = document.getElementById('pdf-frame');
+                if(modal) modal.style.display = 'none';
+                if(frame) frame.src = "";
+            }
+
+            async function shareLink(url, sub, code, sem, year) {
+                const msg = `📄 *${code} ${sub} Sem ${sem} ${year}*\n🔗 ${url}`;
+                if(navigator.share) {
+                    try { await navigator.share({ title: 'EX Branch RGPV PYQ', text: msg }); } catch(e) {}
+                } else {
+                    navigator.clipboard.writeText(msg);
+                    alert("Link copied to clipboard!");
+                }
+            }
+
+            initApp();
+
+            return {
+                fetchData, clearResults, forceDownloadPDF, openPrev, closePrev, shareLink, onSemChange
+            };
+        })();
+    </script>
+</div>
