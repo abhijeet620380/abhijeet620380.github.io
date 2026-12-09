@@ -1,0 +1,76 @@
+{
+  "_help": "EDIT THIS FILE TO CHANGE THE TIMETABLE. Keep the quotes, commas and brackets exactly. After editing, bump 'version' by 1 so students see an 'updated' notice.",
+
+  "version": 1,
+  "updated": "2026-12-09",
+
+  "institute": "Oriental Institute of Science & Technology, Bhopal",
+  "branch": "EX",
+  "room": "323",
+  "semester": "III",
+  "wef": "07-09-2026",
+
+  "_dates": "semesterStart = first class of this semester. firstYearStart = first class of 1st year (shown in the details box).",
+  "semesterStart": "2026-08-31",
+  "firstYearStart": "2025-08-18",
+
+  "_slots": "Start and end time of every column, in 24h HH:MM. The LUNCH column is the 5th slot (lunchAfter = 4 slots before it).",
+  "slots": [
+    ["10:00", "10:50"], ["10:50", "11:40"], ["11:40", "12:30"], ["12:30", "13:20"],
+    ["13:20", "14:00"],
+    ["14:00", "14:40"], ["14:40", "15:20"], ["15:20", "16:00"], ["16:00", "16:40"]
+  ],
+  "lunchAfter": 4,
+
+  "_schedule": "For each day: 'before' = classes before lunch, 'after' = classes after lunch. Add '|2' to a name to make it span 2 slots (labs). Use '' for a free period.",
+  "schedule": {
+    "Monday":    { "before": ["AE (EX305)", "SS (EX302)", "NA (EX304)", "EEES (ES301)"], "after": ["SS (EX302)", "NA (EX304)", "NA Lab (EX304)|2"] },
+    "Tuesday":   { "before": ["NA (EX304)", "SS (EX302)", "EMMI (EX303)", "AE (EX305)"], "after": ["EEES (ES301)", "AE (EX305)", "CRT (SJ)", "CRT (PS)"] },
+    "Wednesday": { "before": ["AE (EX305)", "EMMI (EX303)", "EEES (ES301)", "SS (EX302)"], "after": ["NA (EX304)", "SS (EX302)", "CRT (PS)", "CRT (SJ)"] },
+    "Thursday":  { "before": ["EEES (ES301)", "EMMI (EX303)", "AE (EX305)", "NA (EX304)"], "after": ["EMMI (EX303)", "EEES (ES301)", "CPI(JAVA) LAB (EX306)|2"] },
+    "Friday":    { "before": ["AE (EX305)", "SS (EX302)", "EMMI (EX303)", "NA (EX304)"], "after": ["EEES (ES301)", "NA (EX304)", "EMMI Lab (EX303)|2"] },
+    "Saturday":  { "before": ["AE LAB (EX305)|2", "EEES (ES301)", "NA (EX304)"], "after": ["EMMI (EX303)", "EMMI (EX303)", "TG", "SS (EX302)"] }
+  },
+
+  "_faculty": "'match' = text that appears inside a timetable cell for this teacher. phone: digits with country code, e.g. 919876543210, or 'TBA'.",
+  "faculty": [
+    { "code": "EX305",  "subject": "AE",            "name": "Prof. Braj Soni",                  "phone": "TBA", "match": ["(EX305)"] },
+    { "code": "EX302",  "subject": "SS",            "name": "Dr. Manish D. Sawale",             "phone": "TBA", "match": ["(EX302)"] },
+    { "code": "EX303",  "subject": "EMMI",          "name": "Prof. Nita Vishwakarma",           "phone": "TBA", "match": ["(EX303)"] },
+    { "code": "EX304",  "subject": "NA",            "name": "Prof. Sweta Lall",                 "phone": "TBA", "match": ["(EX304)"] },
+    { "code": "ES301",  "subject": "EEES",          "name": "Dr. Shubham",                      "phone": "TBA", "match": ["(ES301)"] },
+    { "code": "EX306",  "subject": "CPI(JAVA) LAB", "name": "NF",                               "phone": "TBA", "match": ["(EX306)"] },
+    { "code": "CRT-SJ", "subject": "CRT",           "name": "Prof. Sanjeev Jain",               "phone": "TBA", "match": ["CRT (SJ)"] },
+    { "code": "CRT-PS", "subject": "CRT",           "name": "Prof. Priyanka Sharma",            "phone": "TBA", "match": ["CRT (PS)"] },
+    { "code": "TG",     "subject": "TG",            "name": "Prof. Archita / Prof. Sweta Lall", "phone": "TBA", "match": ["TG"] }
+  ],
+
+  "_holidays": "Date (YYYY-MM-DD): name. Sundays are automatic.",
+  "holidays": {
+    "2026-08-15": "Independence Day",
+    "2026-08-26": "Milad-Un-Navi",
+    "2026-08-28": "Raksha Bandhan",
+    "2026-09-04": "Krishna Janmashtami",
+    "2026-09-14": "Ganesh Chaturthi",
+    "2026-10-02": "Gandhi Jayanti",
+    "2026-10-20": "Dashahra (Vijaya Dashmi)",
+    "2026-11-08": "Diwali Vacation",
+    "2026-11-09": "Diwali Vacation",
+    "2026-11-10": "Diwali Vacation",
+    "2026-11-11": "Diwali Vacation",
+    "2026-11-24": "Guru Nanak Jayanti",
+    "2026-12-25": "Christmas Day"
+  },
+
+  "_saturdays": "4th Saturday is always a holiday. 3rd Saturday is a holiday from the month given below.",
+  "fourthSaturdayHoliday": true,
+  "thirdSaturdayHolidayFrom": "2026-11",
+
+  "_exams": "Date: list of [subject, time]. Empty {} when there are no exams.",
+  "examTitle": "Mid Sem Exam-I (EX Branch)",
+  "exams": {
+    "2026-11-04": [["Energy & Environmental Engineering (ES301)", "10:15 am – 12:15 pm"], ["Signals & Systems (EX302)", "01:30 pm – 03:30 pm"]],
+    "2026-11-05": [["Electrical Measurement & Measuring Instruments (EX303)", "10:15 am – 12:15 pm"], ["Network Analysis (EX304)", "01:30 pm – 03:30 pm"]],
+    "2026-11-06": [["Analog Electronics (EX305)", "10:15 am – 12:15 pm"]]
+  }
+}
