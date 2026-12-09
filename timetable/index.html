@@ -1,0 +1,357 @@
+<!doctype html>
+<!--
+  CLASS TIMETABLE - app page (runs inside the Android TWA app and in any browser)
+  UPLOAD PATH: timetable/index.html   (in repo abhijeet620380.github.io)
+
+  All timetable DATA lives in timetable.json (edit that to change lectures).
+  This file only holds the LOGIC and the LOOK. It has no external links, so it works offline.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<title>Class Timetable</title>
+<style>
+/* ---------- base ---------- */
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f9fcff;color:#111}
+#app{padding:10px;max-width:1100px;margin:auto}
+h2{text-align:center;margin:0 0 10px;font-size:16px;line-height:1.5}
+h3{margin:14px 0 6px}
+.muted{color:#666;font-size:12px;text-align:center}
+.hidden{display:none}
+
+/* ---------- notice + refresh ---------- */
+#notice{display:none;margin:0 0 10px;padding:8px 12px;background:#fff3cd;border:1px solid #e0c36a;border-radius:6px;font-size:13px;text-align:center}
+#refresh{display:block;margin:0 auto 10px;padding:6px 14px;border:1px solid #888;background:#fff;border-radius:6px;cursor:pointer}
+
+/* ---------- status bar ---------- */
+#sb{margin:0 auto 12px;border:2px solid #333;border-radius:6px;text-align:center;background:linear-gradient(90deg,#f7f3e8,#fff9ed)}
+#clock{padding:8px 12px;font-weight:600;color:#444;border-bottom:1px solid #e0e0e0;font-size:13px}
+#cs{padding:10px 12px;font-size:14px;font-weight:700}
+.g{color:#080;font-weight:700}.o{color:#ff8c00;font-weight:700}.r{color:#d62828;font-weight:700}
+.on-c{color:#28a745;font-weight:700}.nx{color:#B8860B;font-weight:700}
+
+/* ---------- tables ---------- */
+.ts{overflow-x:auto;margin-bottom:15px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{border:1px solid #333;text-align:center;padding:5px;vertical-align:middle;background:#fff;transition:background-color .4s}
+th{background:#444;color:#fff;font-size:11.5px}
+.ft th{background:#666;white-space:nowrap}.ft td{white-space:nowrap}
+.wa{margin-left:5px;text-decoration:none}
+.current{background:#d4f8d4!important;font-weight:700}
+.upcoming{background:#fff3cd!important;font-weight:700}
+.ended{background:#f0f0f0!important;color:#999}
+.tm{background:#e0e8ff!important}
+.tr0{background:#d4f8d4!important}
+
+/* ---------- academic days section ---------- */
+.card{background:#fff9ed;border:1px solid #ccc;border-radius:10px;padding:14px;margin-bottom:12px}
+.link{cursor:pointer;font-weight:700;color:#0056b3}
+.list{display:none;max-height:240px;overflow:auto;background:#fff;border:1px solid #ddd;border-radius:6px;padding:8px;margin-top:8px;font-size:13px}
+.list div{padding:3px;border-bottom:1px solid #eee}
+.a{color:#28a745}.s{color:#dc3545}.h{color:#007bff}.p{color:#999;text-decoration:line-through}
+.ex{border:1px solid #bfb3d1;border-radius:10px;background:#f6effd;overflow:hidden;margin-bottom:12px}
+.eh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#563d7c;color:#fff}
+.eh small{display:block;opacity:.85;margin-top:3px}
+.ec{text-align:center;padding-left:12px;border-left:1px solid #fff6}.ec b{display:block;font-size:1.8em}
+.er{padding:10px 14px;border-top:1px solid #e2d6f0;font-size:13px}.er.d{opacity:.5}.er.t{background:#efe0fc}
+.cal{background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.ch button{background:#007bff;color:#fff;border:0;border-radius:4px;padding:6px 14px;cursor:pointer}
+.gr{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.gr>b{font-size:.8em;color:#555}
+.gr div{display:flex;align-items:center;justify-content:center;min-height:40px;border:1px solid #eee;border-radius:6px}
+.gr .sun{border-color:#dc3545}.gr .hol{border-color:#0056b3;font-weight:700}.gr .exm{background:#e9d8fd;color:#563d7c;font-weight:700}
+.gr .past.acd{background:#28a745;color:#fff}.gr .past.sun{background:#dc3545;color:#fff}.gr .past.hol{background:#0056b3;color:#fff}.gr .past.exm{background:#563d7c;color:#fff}
+.gr .now{box-shadow:0 0 0 2px #007bff}
+.sm li{padding:4px 0;border-bottom:1px solid #eee;list-style:none}
+ul{padding:0;margin:6px 0}
+footer{text-align:center;font-size:12px;margin:18px 0 6px;color:#555}
+</style>
+</head>
+<body>
+<div id="app">
+  <h2 id="title">Loading timetable...</h2>
+  <div id="notice"></div>
+
+  <!-- ===== TIMETABLE ===== -->
+  <section id="view-tt">
+    <div id="sb"><div id="clock">Loading...</div><div id="cs">Loading...</div></div>
+    <div class="ts"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+    <h3>Faculty List</h3>
+    <div class="ts"><table class="ft" id="ft"></table></div>
+    <p><b>Legend:</b>
+      <span style="background:#d4f8d4;padding:2px 6px">Current</span> |
+      <span style="background:#fff3cd;padding:2px 6px">Upcoming</span> |
+      <span style="background:#f0f0f0;padding:2px 6px;color:#999">Ended</span> |
+      <span style="background:#e0e8ff;padding:2px 6px" id="tl">Tomorrow</span></p>
+  </section>
+
+  <!-- ===== ACADEMIC DAYS (shown below the timetable) ===== -->
+  <section id="view-ac">
+    <h3 style="text-align:center;margin-top:22px">📅 Academic Days Count</h3>
+    <div class="card">
+      <div id="dc" class="link"></div>
+      <div id="ld" class="list"></div>
+      <div id="ap" style="margin-top:8px"></div>
+      <div id="sp" style="margin-top:6px"></div>
+      <div id="hp" class="link" style="margin-top:10px"></div>
+      <div id="lh" class="list"></div>
+      <div id="du" style="margin-top:8px"></div>
+      <div id="nh" class="r" style="margin-top:8px"></div>
+    </div>
+    <div id="en"></div>
+    <div class="cal">
+      <div class="ch"><button id="pv">&lt;</button><b id="my"></b><button id="nt">&gt;</button></div>
+      <div class="gr"><b>Sun</b><b>Mon</b><b>Tue</b><b>Wed</b><b>Thu</b><b>Fri</b><b>Sat</b></div>
+      <div id="cg" class="gr" style="margin-top:6px"></div>
+    </div>
+    <div class="card sm" style="margin-top:12px">
+      <div id="ma" style="font-weight:700"></div>
+      <div id="me"><h4 style="margin:8px 0 2px">Exams This Month</h4><ul id="el"></ul></div>
+      <h4 style="margin:8px 0 2px">Holidays This Month</h4><ul id="hl"></ul>
+    </div>
+  </section>
+
+  <button id="refresh">&#x21bb; Check for timetable update</button>
+  <footer>Unofficial student-made timetable app. Not published by the institute.<br><span id="upd"></span> &middot; <a href="../privacy.html">Privacy Policy</a></footer>
+</div>
+
+<script>
+(()=>{
+/* ================================================================
+   1. LOADING DATA  (online first, saved copy if offline)
+   ================================================================ */
+const $=i=>document.getElementById(i);
+const KEY="timetable_data_v1";          // localStorage key for the saved copy
+let DATA=null;                          // the loaded timetable.json
+let timer=null;                         // 1-second clock timer
+
+async function load(manual){
+  let fresh=null,saved=null;
+  try{saved=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+  try{
+    // no-store + timestamp so GitHub/browser caches do not hide a new version
+    const r=await fetch("timetable.json?t="+Date.now(),{cache:"no-store"});
+    if(r.ok){fresh=await r.json();try{localStorage.setItem(KEY,JSON.stringify(fresh))}catch(e){}}
+  }catch(e){/* offline: fall through to saved copy */}
+  const d=fresh||saved;
+  if(!d){$("title").textContent="No timetable yet. Connect to the internet once.";return}
+  // "updated" notice when the version changed since last open
+  if(fresh&&saved&&fresh.version!==saved.version){
+    const n=$("notice");n.style.display="block";
+    n.textContent="✅ Timetable updated (version "+fresh.version+", "+fresh.updated+")";
+  }else if(manual){
+    const n=$("notice");n.style.display="block";
+    n.textContent=fresh?"You already have the latest timetable.":"You are offline. Showing the last saved timetable.";
+  }
+  DATA=d;
+  start();
+}
+
+/* ================================================================
+   2. SMALL HELPERS
+   ================================================================ */
+const P=n=>String(n).padStart(2,"0");
+const K=d=>d.getFullYear()+"-"+P(d.getMonth()+1)+"-"+P(d.getDate());   // date -> "YYYY-MM-DD"
+const D=s=>new Date(s+"T12:00");                                         // "YYYY-MM-DD" -> date (noon, avoids DST edge cases)
+const fd=d=>d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const mins=t=>{const[a,b]=t.split(":");return +a*60+ +b};               // "13:20" -> minutes
+const tc=s=>s<=300?"r":s<=600?"o":"g";                                   // countdown colour
+const tl=s=>{s=Math.max(0,s|0);const h=s/3600|0;return(h?h+"h ":"")+(s%3600/60|0)+"m "+s%60+"s"};
+const DAY=864e5;
+
+// Is this date a holiday? returns a name, "Sunday", or undefined (= normal academic day)
+function hol(d){
+  const k=K(d);
+  if(DATA.holidays[k])return DATA.holidays[k];
+  if(d.getDay()===6){
+    const w=Math.ceil(d.getDate()/7);                                    // which Saturday of the month
+    if(w===4&&DATA.fourthSaturdayHoliday)return"4th Saturday Holiday";
+    if(w===3&&DATA.thirdSaturdayHolidayFrom&&k.slice(0,7)>=DATA.thirdSaturdayHolidayFrom)return"3rd Saturday Holiday";
+  }
+  if(!d.getDay())return"Sunday";
+}
+
+/* ================================================================
+   3. TIMETABLE SECTION
+   ================================================================ */
+let M={},R={},lunchCell,Bd=[],N=0;   // M[day]=array of cells per slot, R[day]=day header cell
+
+function buildTimetable(){
+  const sl=DATA.slots;N=sl.length;
+  Bd=sl.map(s=>mins(s[0]));Bd.push(mins(sl[N-1][1]));                    // slot boundaries in minutes
+  $("title").innerHTML=DATA.institute.replace("&","&amp;")+"<br>Branch: "+DATA.branch+" | Room: "+DATA.room+" | Sem: "+DATA.semester+"<br>Timetable W.E.F: "+DATA.wef;
+  // header row
+  $("thead").innerHTML="<tr><th>Day / Time</th>"+sl.map(s=>"<th>"+s[0]+"-"+s[1]+"</th>").join("")+"</tr>";
+  // body rows
+  const tb=$("tbody");tb.innerHTML="";M={};R={};
+  const days=Object.keys(DATA.schedule);
+  days.forEach((day,i)=>{
+    const tr=tb.insertRow(),h=tr.insertCell(),m=[];
+    h.innerHTML="<b>"+day+"</b>";R[day]=h;
+    const add=arr=>arr.forEach(x=>{
+      const[name,span]=x.split("|"),c=tr.insertCell();
+      c.textContent=name;if(span)c.colSpan=span;
+      for(let j=0;j<(span||1);j++)m.push(c);                              // a 2-slot lab fills 2 positions
+    });
+    add(DATA.schedule[day].before);
+    if(!i){lunchCell=tr.insertCell();lunchCell.rowSpan=days.length;lunchCell.innerHTML="<b>LUNCH</b>"}
+    m.push(lunchCell);
+    add(DATA.schedule[day].after);
+    M[day]=m;
+  });
+  // faculty table
+  $("ft").innerHTML="<tr><th>Subject</th><th>Code</th><th>Faculty Name</th><th>Phone Number</th></tr>"+
+    DATA.faculty.map(f=>{
+      const ph=/^\d{10,15}$/.test(f.phone)?f.phone+' <a class="wa" href="https://wa.me/'+f.phone+'" target="_blank" rel="noopener">💬</a>':f.phone;
+      return'<tr data-code="'+f.code+'"><td>'+f.subject+"</td><td>"+(f.code.indexOf("-")>0||f.code==="TG"?"-":f.code)+"</td><td>"+f.name+"</td><td>"+ph+"</td></tr>";
+    }).join("");
+}
+
+// which faculty entries teach in this cell?
+function fac(c){
+  const t=c.textContent.trim();
+  const k=DATA.faculty.filter(f=>f.match.some(x=>x==="TG"?t==="TG":t.includes(x))).map(f=>f.code);
+  const nm=[...new Set(k.map(x=>DATA.faculty.find(f=>f.code===x).name))].join(" / ");
+  return{k,nm};
+}
+
+const pr={current:3,upcoming:2,ended:1};
+
+function tick(){
+  const now=new Date();
+  const ns=now.getHours()*3600+now.getMinutes()*60+now.getSeconds(),nm=now.getHours()*60+now.getMinutes();
+  const wd=now.toLocaleDateString("en-US",{weekday:"long"}),m=M[wd],h=hol(now),ex=DATA.exams[K(now)],cs=$("cs");
+  const ST=D(DATA.semesterStart);let off=true;
+  $("clock").textContent="🕒 "+now.toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"})+" | "+now.toLocaleTimeString("en-US");
+  // clear old highlights
+  document.querySelectorAll("#view-tt .current,#view-tt .upcoming,#view-tt .ended,#view-tt .tm,#view-tt .tr0").forEach(e=>e.classList.remove("current","upcoming","ended","tm","tr0"));
+  if(R[wd])R[wd].classList.add("tr0");
+
+  if(ex)cs.innerHTML="📝 <b>Exam Today:</b> "+ex.map(e=>e.join(" ")).join(" | ");
+  else if(h)cs.innerHTML="🏖️ <b>Day Off:</b> "+h;
+  else if(now<ST)cs.innerHTML="⏳ Classes start "+fd(ST);
+  else if(!m)cs.innerHTML="🛏️ No classes scheduled for today.";
+  else{
+    off=false;
+    const c=Bd.findIndex((b,i)=>i<N&&nm>=b&&nm<Bd[i+1]);                 // current slot index (-1 if none)
+    let fe=c;if(c>=0)while(fe<N-1&&m[fe+1]===m[c])fe++;                  // last slot of a multi-slot class
+    let n=c>=0?fe+1:Bd.findIndex((b,i)=>i<N&&b>nm);if(n>=N)n=-1;         // next slot index
+    const S=new Map(),F={},up=(s,o)=>pr[s]>(pr[o]||0);
+    for(let i=0;i<N;i++){
+      const st=nm>=Bd[i+1]?"ended":nm>=Bd[i]?"current":i===n?"upcoming":0;if(!st)continue;
+      if(up(st,S.get(m[i])))S.set(m[i],st);
+      fac(m[i]).k.forEach(k=>{if(up(st,F[k]))F[k]=st});
+    }
+    S.forEach((s,c)=>c.classList.add(s));
+    for(const k in F)document.querySelectorAll('#ft tr[data-code="'+k+'"] td').forEach(td=>td.classList.add(F[k]));
+    let t="",ic="👩‍🏫";
+    if(c>=0&&m[c].textContent.trim()){
+      const x=m[c],i=fac(x),l=Bd[fe+1]*60-ns,s=x.textContent.trim();if(s==="LUNCH")ic="🍽️";
+      t+='<b>Ongoing:</b> <span class="on-c">'+s+(i.nm?" — "+i.nm:"")+'</span> | Ends in <span class="'+tc(l)+'">'+tl(l)+"</span>. ";
+    }
+    if(n>=0&&m[n].textContent.trim()){
+      let j=n;while(j>0&&m[j]===m[j-1])j--;
+      const x=m[j],i=fac(x),u=Bd[j]*60-ns;
+      t+='<b>Next:</b> <span class="nx">'+x.textContent.trim()+(i.nm?" — "+i.nm:"")+'</span> | Starts in <span class="'+tc(u)+'">'+tl(u)+"</span>";
+    }
+    if(t){if(c<0)ic="⏳";cs.innerHTML=ic+" "+t}
+    else cs.innerHTML="✅ All classes for today have ended.";
+  }
+  // highlight the next working day's column when today is over / off
+  if(off||nm>=Bd[N]){
+    const nd=new Date(now);
+    for(let k=0;k<7;k++){
+      nd.setDate(nd.getDate()+1);
+      const dn=nd.toLocaleDateString("en-US",{weekday:"long"});
+      if(M[dn]&&nd>=ST&&!hol(nd)&&!DATA.exams[K(nd)]){
+        $("tl").textContent="Next: "+dn;
+        new Set(M[dn]).forEach(c=>c!==lunchCell&&c.classList.add("tm"));break;
+      }
+    }
+  }
+}
+
+/* ================================================================
+   4. ACADEMIC DAYS SECTION
+   ================================================================ */
+let cd=new Date();                                                       // month shown in the calendar
+
+function buildAcademic(){
+  const S=D(DATA.semesterStart),T=D(K(new Date()));
+  let a=0,s=0,h=0;const all=[],hols=[];
+  for(let d=new Date(S);d<=T;d.setDate(d.getDate()+1)){
+    const n=hol(d);
+    n==="Sunday"?s++:n?(h++,hols.push([new Date(d),n])):a++;
+    all.push([new Date(d),n]);
+  }
+  $("dc").innerHTML="Academic Days Completed: "+a+' <small style="font-weight:400;color:#555">(tap to expand)</small>';
+  $("ap").innerHTML="📚 Academic Progress: <b>"+a+" Days</b>";
+  $("sp").innerHTML="🛌 Sundays Passed: <b>"+s+"</b>";
+  $("hp").innerHTML="🎉 Holidays: "+h+' Taken <small style="font-weight:400;color:#555">(tap to expand)</small>';
+  $("du").innerHTML="🏁 Sem "+DATA.semester+" Started: <b>"+S.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+"</b><br>Total Duration: "+(Math.round((T-S)/DAY)+1)+" days";
+  $("ld").innerHTML=all.slice().reverse().map(([d,n])=>'<div class="'+(n==="Sunday"?"s":n?"h":"a")+'">'+fd(d)+" - "+(n||"Academic Day")+"</div>").join("");
+  $("lh").innerHTML=hols.map(([d,n])=>'<div class="'+(d<T?"p":"h")+'"><b>'+fd(d)+":</b> "+n+"</div>").join("")||"<div>No holidays yet.</div>";
+  $("nh").textContent="";
+  for(let d=new Date(T);d<new Date(T.getFullYear(),T.getMonth()+3);){
+    d.setDate(d.getDate()+1);const n=hol(d);
+    if(n&&n!=="Sunday"){$("nh").textContent="🎈 Next Holiday: "+n+" on "+fd(d);break}
+  }
+  // exam card
+  const ks=Object.keys(DATA.exams).sort();
+  if(!ks.length||T>D(ks[ks.length-1])){$("en").innerHTML=""}
+  else{
+    const a0=D(ks[0]),z=D(ks[ks.length-1]),n=Math.round((a0-T)/DAY);
+    const[big,sm,sub]=T<a0?[n,n===1?"day left":"days left","Starts "+fd(a0)]:["🔥","in progress","Until "+fd(z)];
+    $("en").innerHTML='<div class="ex"><div class="eh"><div><b>🗓️ '+DATA.examTitle+"</b><small>"+sub+'</small></div><div class="ec"><b>'+big+"</b><small>"+sm+"</small></div></div>"+
+      ks.map(k=>{const d=D(k);return'<div class="er '+(d<T?"d":+d===+T?"t":"")+'"><b>'+d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"})+"</b>"+
+        DATA.exams[k].map(([x,t])=>"<div>"+x+" <i>(🕒 "+t+")</i></div>").join("")+"</div>"}).join("")+"</div>";
+  }
+  drawCal();
+}
+
+function drawCal(){
+  const S=D(DATA.semesterStart),T=D(K(new Date()));
+  cd.setDate(1);const m=cd.getMonth(),y=cd.getFullYear(),last=new Date(y,m+1,0).getDate();
+  $("my").textContent=cd.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+  let html="<div style='border:0'></div>".repeat(cd.getDay()),ac=0,ex="",hl="";
+  for(let i=1;i<=last;i++){
+    const d=D(y+"-"+P(m+1)+"-"+P(i)),k=K(d),n=hol(d);
+    const t=DATA.exams[k]?"exm":n==="Sunday"?"sun":n?"hol":"acd";
+    if(t==="acd"&&d>=S)ac++;
+    const wd=d.toLocaleDateString("en-GB",{weekday:"short"});
+    if(t==="exm")ex+="<li"+(d<T?' class="p"':"")+"><b>"+i+" "+wd+":</b>"+DATA.exams[k].map(([x,tm])=>"<div>"+x+" <i>("+tm+")</i></div>").join("")+"</li>";
+    if(t==="hol")hl+="<li"+(d<T?' class="p"':"")+"><b>"+i+" "+wd+":</b> "+n+"</li>";
+    html+='<div class="'+t+(d>=S&&d<=T?" past":"")+(+d===+T?" now":"")+'">'+i+"</div>";
+  }
+  $("cg").innerHTML=html;$("ma").textContent="Academic Days in Month: "+ac;
+  $("me").style.display=ex?"block":"none";$("el").innerHTML=ex;$("hl").innerHTML=hl||"<li>No holidays this month.</li>";
+}
+
+/* ================================================================
+   5. START-UP AND BUTTONS
+   ================================================================ */
+function start(){
+  buildTimetable();buildAcademic();
+  $("upd").textContent="Timetable v"+DATA.version+" · updated "+DATA.updated;
+  clearInterval(timer);timer=setInterval(tick,1000);tick();
+}
+const toggle=id=>{const e=$(id).style;e.display=e.display==="block"?"none":"block"};
+$("dc").onclick=()=>toggle("ld");
+$("hp").onclick=()=>toggle("lh");
+$("pv").onclick=()=>{cd.setMonth(cd.getMonth()-1);drawCal()};
+$("nt").onclick=()=>{cd.setMonth(cd.getMonth()+1);drawCal()};
+$("refresh").onclick=()=>load(true);
+// re-check for a new timetable whenever the app comes back to the foreground
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load(false)});
+// register the offline service worker
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+load(false);
+})();
+</script>
+</body>
+</html>
