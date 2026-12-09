@@ -1,0 +1,6 @@
+# GITHUB PAGES SETTINGS
+# UPLOAD PATH: _config.yml  (repo root)
+# Jekyll (used by GitHub Pages) hides folders that start with a dot, so we must
+# list .well-known here or Android cannot read /.well-known/assetlinks.json.
+include:
+  - .well-known
