@@ -1,7 +1,7 @@
 {
   "_help": "EDIT THIS FILE TO CHANGE THE TIMETABLE. Keep the quotes, commas and brackets exactly. After editing, bump 'version' by 1 so students see an 'updated' notice.",
 
-  "version": 2,
+  "version": 3,
   "updated": "2026-12-09",
 
   "institute": "Oriental Institute of Science & Technology, Bhopal",
@@ -68,6 +68,7 @@
 
   "_extras": "Extra sections shown BELOW Academic Days, in this order. 'file' = a small html file in the timetable folder (html + style + script allowed). 'title' is optional (leave \"\" if the file has its own heading). To add a section: upload the file, add one line here, raise 'version'.",
   "extras": [
+    { "title": "", "file": "extras/syllabus.html" },
     { "title": "", "file": "extras/pyq.html" }
   ],
 
