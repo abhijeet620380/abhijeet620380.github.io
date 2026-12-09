@@ -1,11 +1,12 @@
 /*
   SERVICE WORKER - makes the app open offline.
   UPLOAD PATH: timetable/sw.js
-  - timetable.json and extras/* : network first (always try the newest), saved copy if offline
-  - everything else : saved copy first, refreshed in the background
-  Change CACHE name (v3 -> v4) whenever you change index.html/icons so phones fetch the new files.
+  - timetable.json : not touched here (the page saves its own copy and checks in the background)
+  - extras/* : network first (always try the newest), saved copy if offline
+  - everything else : saved copy first, refreshed in the background (this makes the app open instantly)
+  Change CACHE name (v4 -> v5) whenever you change index.html/icons so phones fetch the new files.
 */
-const CACHE = "timetable-shell-v3";
+const CACHE = "timetable-shell-v4";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -25,9 +26,13 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;           // ignore other sites
 
-  // network first for the data file and for extra sections (timetable/extras/*):
+  // timetable.json is NOT handled here: the page keeps its own saved copy and needs
+  // a real network answer to know whether it is online (so offline shows a friendly message)
+  if (url.pathname.endsWith("timetable.json")) return;
+
+  // network first for extra sections (timetable/extras/*):
   // always try the newest version, keep a copy, use the copy when offline
-  if (url.pathname.endsWith("timetable.json") || url.pathname.includes("/extras/")) {
+  if (url.pathname.includes("/extras/")) {
     e.respondWith(
       fetch(req).then(res => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
