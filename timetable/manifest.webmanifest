@@ -1,0 +1,19 @@
+{
+  "name": "Class Timetable",
+  "short_name": "Timetable",
+  "description": "Live class timetable with countdowns, holidays and academic-day counter.",
+  "id": "/timetable/",
+  "start_url": "/timetable/",
+  "scope": "/timetable/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f9fcff",
+  "theme_color": "#1f3a5f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "lang": "en",
+  "categories": ["education", "productivity"]
+}
