@@ -1,0 +1,17 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center"
+    android:padding="8dp" android:background="@drawable/widget_bg">
+    <TextView android:id="@+id/focus_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="9sp" android:textColor="#8AB4F8" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:gravity="center"/>
+    <TextView android:id="@+id/focus" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="#FFFFFF" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:gravity="center" android:layout_marginTop="2dp"/>
+  <LinearLayout android:id="@+id/timer_box" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:orientation="vertical" android:gravity="center">
+    <TextView android:id="@+id/timer_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="8sp" android:textColor="#9AA0A6" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:visibility="gone"/>
+    <Chronometer android:id="@+id/timer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="15sp" android:textColor="#FFC857" android:textStyle="bold" android:includeFontPadding="false"/>
+  </LinearLayout>
+    <TextView android:id="@+id/now_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:visibility="gone"/>
+    <TextView android:id="@+id/now_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:visibility="gone"/>
+    <TextView android:id="@+id/now_prof" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:visibility="gone"/>
+    <TextView android:id="@+id/next_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:visibility="gone"/>
+    <TextView android:id="@+id/next_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:visibility="gone"/>
+    <TextView android:id="@+id/next_prof" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:visibility="gone"/>
+</LinearLayout>
