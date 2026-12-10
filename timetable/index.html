@@ -16,13 +16,14 @@
 <title>Class Timetable</title>
 <script>
 /* apply the saved text size right away (see "7. MENU AND SETTINGS" below) */
+document.documentElement.style.setProperty("--ts",0.9);   /* default text size = 90% */
 try{var _p=JSON.parse(localStorage.getItem("timetable_prefs_v1")||"{}");if(_p&&_p.textScale)document.documentElement.style.setProperty("--ts",_p.textScale/100)}catch(e){}
 </script>
 <style>
 /* ---------- base ---------- */
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f9fcff;color:#111}
-#app{padding:10px;max-width:1100px;margin:auto;zoom:var(--ts,1)}   /* --ts = text size chosen in Settings (1 = normal) */
+#app{padding:10px;max-width:1100px;margin:auto;zoom:var(--ts,.9)}   /* --ts = text size chosen in Settings (default 0.9 = 90%) */
 h2{text-align:center;margin:0 0 10px;font-size:16px;line-height:1.5}
 h3{margin:14px 0 6px}
 .muted{color:#666;font-size:12px;text-align:center}
@@ -58,7 +59,7 @@ h3{margin:14px 0 6px}
 .sctl input{flex:1;height:32px}
 .sctl button,#tsreset{border:1px solid #1f3a5f;background:#fff;color:#1f3a5f;border-radius:8px;font-weight:700;cursor:pointer}
 .sctl button{width:44px;height:40px;font-size:16px}
-#tspv{margin:14px 0 10px;padding:10px 12px;background:#f3f7fc;border:1px solid #dbe5f1;border-radius:8px;font-size:calc(15px * var(--ts,1))}
+#tspv{margin:14px 0 10px;padding:10px 12px;background:#f3f7fc;border:1px solid #dbe5f1;border-radius:8px;font-size:calc(15px * var(--ts,.9))}
 #tsreset{padding:8px 14px;font-size:14px}
 
 /* ---------- "Update timetable" editor (full screen) ---------- */
@@ -187,14 +188,14 @@ footer{text-align:center;font-size:12px;margin:18px 0 6px;color:#555}
 <!-- ===== SETTINGS (slides up from the bottom) ===== -->
 <div id="settings" role="dialog" aria-label="Settings">
   <div class="sh"><span data-ic="sliders">Settings</span><button id="setclose" data-ic="x" aria-label="Close settings"></button></div>
-  <div class="slabel">Text size <span id="tsval">100%</span></div>
+  <div class="slabel">Text size <span id="tsval">90%</span></div>
   <div class="sctl">
     <button id="tsminus" aria-label="Smaller text">A&minus;</button>
-    <input type="range" id="tsr" min="50" max="160" step="5" value="100" aria-label="Text size">
+    <input type="range" id="tsr" min="50" max="160" step="5" value="90" aria-label="Text size">
     <button id="tsplus" aria-label="Larger text">A+</button>
   </div>
   <div id="tspv">Sample: AE (EX305) — Prof. Braj Soni</div>
-  <button id="tsreset">Reset to normal</button>
+  <button id="tsreset">Reset to default (90%)</button>
 </div>
 
 
@@ -323,7 +324,7 @@ footer{text-align:center;font-size:12px;margin:18px 0 6px;color:#555}
 <div id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="cf-title">
   <div class="cfbox">
     <h4 id="cf-title">Reset the app?</h4>
-    <p>This deletes your own timetable, sets the text size back to normal and shows the official timetable again. This cannot be undone.</p>
+    <p>This deletes your own timetable, sets the text size back to the default (90%) and shows the official timetable again. This cannot be undone.</p>
     <div class="cfbtns"><button type="button" class="btn2" id="cf-no">Cancel</button><button type="button" class="btn3" id="cf-yes">Yes, reset</button></div>
   </div>
 </div>
@@ -770,17 +771,18 @@ document.addEventListener("click",ev=>{
    - Text size is saved on the phone (localStorage) and applied with CSS zoom on the page.
    - The Android back button closes an open menu/settings/editor instead of leaving the app.
    ================================================================ */
+const TS_DEFAULT=90;                                                     // text size used until the student changes it
 function setTextSize(pct,save){
   pct=Math.min(160,Math.max(50,Math.round(pct/5)*5));                    // 50% .. 160%, steps of 5
   document.documentElement.style.setProperty("--ts",pct/100);
   $("tsr").value=pct;$("tsval").textContent=pct+"%";
   if(save!==false){prefs.textScale=pct;savePrefs()}
 }
-setTextSize(prefs.textScale||100,false);                                 // show the saved size on the slider
+setTextSize(prefs.textScale||TS_DEFAULT,false);                                 // show the saved size on the slider
 $("tsr").oninput=e=>setTextSize(+e.target.value);
 $("tsminus").onclick=()=>setTextSize(+$("tsr").value-5);
 $("tsplus").onclick=()=>setTextSize(+$("tsr").value+5);
-$("tsreset").onclick=()=>setTextSize(100);
+$("tsreset").onclick=()=>setTextSize(TS_DEFAULT);
 
 let layer=null;                                                          // "menu", "settings", "editor" or null
 function paintLayer(){
@@ -1056,7 +1058,7 @@ $("cf-yes").onclick=async()=>{
   $("confirm").classList.remove("open");
   CUSTOM=null;try{localStorage.removeItem(CKEY)}catch(e){}
   delete prefs.mode;delete prefs.textScale;savePrefs();
-  setTextSize(100,false);
+  setTextSize(TS_DEFAULT,false);
   if(OFFICIAL)applyData(OFFICIAL);
   else{clearInterval(timer);DATA=null;$("title").textContent="Connect to the internet once to download the official timetable."}
   hideLayer();
