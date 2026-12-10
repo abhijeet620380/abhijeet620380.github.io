@@ -109,6 +109,10 @@ table.edt{border-collapse:collapse;width:max-content;min-width:100%;font-size:12
 .cfbox p{margin:0 0 16px;font-size:14px;line-height:1.5;color:#333}
 .cfbtns{display:flex;gap:10px}.cfbtns button{flex:1}
 
+/* ---------- "how long since the first class" in the heading ---------- */
+.tdur{font-weight:400;color:#0056b3;font-size:.9em;cursor:pointer;margin-left:4px;white-space:nowrap}
+#tinfo{display:none;max-width:720px;margin:0 auto 12px;padding:10px 14px;background:#fff9ed;border:1px solid #ccc;border-radius:6px;font-size:12.5px;line-height:1.7;text-align:left}
+
 /* ---------- notice + refresh ---------- */
 #notice{display:none;margin:0 0 10px;padding:8px 12px;background:#fff3cd;border:1px solid #e0c36a;border-radius:6px;font-size:13px;text-align:center}
 #refresh{display:block;margin:0 auto 10px;padding:8px 16px;border:1px solid #888;background:#fff;border-radius:6px;cursor:pointer;font:inherit;font-size:14px}
@@ -263,6 +267,7 @@ footer{text-align:center;font-size:12px;margin:18px 0 6px;color:#555}
 
 <div id="app">
   <h2 id="title">Loading timetable...</h2>
+  <div id="tinfo"></div>
   <div id="notice"></div>
 
   <!-- ===== TIMETABLE ===== -->
@@ -498,6 +503,20 @@ function hol(d){
   if(!d.getDay())return"Sunday";
 }
 
+// "1 yr 3 mon 23 day (479 days)" since the first class of the first year (timetable.json: firstYearStart)
+function dur(n){
+  const SD=new Date(DATA.firstYearStart+"T00:00"),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),df=Math.round((t-SD)/864e5);
+  let m=(n.getFullYear()-SD.getFullYear())*12+n.getMonth()-SD.getMonth(),d=n.getDate()-SD.getDate();
+  if(d<0){m--;d+=new Date(n.getFullYear(),n.getMonth(),0).getDate()}
+  const y=m/12|0;m%=12;
+  return(y?y+" yr ":"")+(m?m+" mon ":"")+(d+1)+" day ("+(df+1)+" days)";
+}
+// box that opens when the student taps the duration in the heading
+function showInfo(){
+  const L=d=>d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  $("tinfo").innerHTML="<b>"+ic("flag")+" 1st year, first class:</b> "+L(D(DATA.firstYearStart))+(DATA.semesterStart?"<br><b>"+ic("book")+" Sem "+(DATA.semester||"")+", first class:</b> "+L(D(DATA.semesterStart)):"");
+}
+
 /* ================================================================
    3. TIMETABLE SECTION
    ================================================================ */
@@ -511,7 +530,7 @@ function buildTimetable(){
   if(DATA.branch)parts.push("Branch: "+DATA.branch);
   if(DATA.room)parts.push("Room: "+DATA.room);
   if(DATA.semester)parts.push("Sem: "+DATA.semester);
-  $("title").innerHTML=[String(DATA.institute||"My Timetable").replace("&","&amp;"),parts.join(" | "),DATA.wef?"Timetable W.E.F: "+DATA.wef:""].filter(Boolean).join("<br>");
+  $("title").innerHTML=[String(DATA.institute||"My Timetable").replace("&","&amp;"),parts.join(" | "),DATA.wef?"Timetable W.E.F: "+DATA.wef+(DATA.firstYearStart?'<span id="tdur" class="tdur" title="Click for details"></span>':""):""].filter(Boolean).join("<br>");
   // header row
   $("thead").innerHTML="<tr><th>Day / Time</th>"+sl.map(s=>"<th>"+s[0]+"-"+s[1]+"</th>").join("")+"</tr>";
   // body rows
@@ -563,6 +582,7 @@ function tick(){
   const wd=now.toLocaleDateString("en-US",{weekday:"long"}),m=M[wd],h=hol(now),ex=DATA.exams[K(now)],cs=$("cs");
   const ST=DATA.semesterStart?D(DATA.semesterStart):new Date(0);let off=true;   // no start date = classes already running
   $("clock").innerHTML=ic("clock")+" "+now.toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"})+" | "+now.toLocaleTimeString("en-US");
+  const td=$("tdur");if(td)td.textContent=" // "+dur(now)+" \u25BE";
   // clear old highlights
   document.querySelectorAll("#view-tt .current,#view-tt .upcoming,#view-tt .ended,#view-tt .tm,#view-tt .tr0").forEach(e=>e.classList.remove("current","upcoming","ended","tm","tr0"));
   if(R[wd])R[wd].classList.add("tr0");
@@ -709,12 +729,19 @@ async function loadExtras(){
    ================================================================ */
 function start(){
   buildTimetable();buildAcademic();loadExtras();netUI();
+  if(!DATA.firstYearStart)$("tinfo").style.display="none";
   $("upd").textContent=DATA.custom?"My timetable · saved "+DATA.updated:"Timetable v"+DATA.version+" · updated "+DATA.updated;
   $("menuver").textContent=DATA.custom?"Class Timetable · My timetable":"Class Timetable · data v"+DATA.version+" · "+DATA.updated;
   clearInterval(timer);timer=setInterval(tick,1000);tick();
 }
 const toggle=id=>{const e=$(id).style;e.display=e.display==="block"?"none":"block"};
 $("dc").onclick=()=>toggle("ld");
+$("title").onclick=e=>{                                                   // tap the duration in the heading
+  if(!e.target||e.target.id!=="tdur")return;
+  const b=$("tinfo"),open=b.style.display==="block";
+  if(!open)showInfo();
+  b.style.display=open?"none":"block";
+};
 $("hp").onclick=()=>toggle("lh");
 $("pv").onclick=()=>{cd.setMonth(cd.getMonth()-1);drawCal()};
 $("nt").onclick=()=>{cd.setMonth(cd.getMonth()+1);drawCal()};
