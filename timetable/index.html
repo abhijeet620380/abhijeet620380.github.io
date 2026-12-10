@@ -27,11 +27,14 @@ h2{text-align:center;margin:0 0 10px;font-size:16px;line-height:1.5}
 h3{margin:14px 0 6px}
 .muted{color:#666;font-size:12px;text-align:center}
 .hidden{display:none}
+/* inline SVG icons: same colour as the text next to them */
+.ic{width:1.1em;height:1.1em;vertical-align:-.2em;flex:none}
 
 /* ---------- top bar, menu and settings (not affected by the text size zoom) ---------- */
 #topbar{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;height:50px;padding:0 6px 0 14px;background:#1f3a5f;color:#fff}
 #topbar b{font-size:17px}
-#menubtn{background:none;border:0;color:#fff;font-size:28px;line-height:1;padding:6px 12px;cursor:pointer}
+#menubtn{background:none;border:0;color:#fff;line-height:1;padding:10px 12px;cursor:pointer}
+#menubtn .ic{width:26px;height:26px;vertical-align:middle}
 #scrim{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:1500}
 #menu,#settings{position:fixed;background:#fff;z-index:1600;visibility:hidden;transition:transform .25s,visibility 0s .25s}
 #menu.open,#settings.open{visibility:visible;transform:none;transition:transform .25s}
@@ -39,12 +42,17 @@ h3{margin:14px 0 6px}
 .mh,.sh{display:flex;justify-content:space-between;align-items:center;font-weight:700}
 .mh{padding:14px 16px;background:#1f3a5f;color:#fff;font-size:16px}
 .mh button{background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
-.mi{display:block;width:100%;text-align:left;padding:16px 18px;border:0;border-bottom:1px solid #eee;background:#fff;font:inherit;font-size:16px;color:#111;text-decoration:none;cursor:pointer}
+.mh button .ic,.sh button .ic{width:22px;height:22px;vertical-align:middle}
+.mh span .ic{width:20px;height:20px}
+.mi{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:15px 18px;border:0;border-bottom:1px solid #eee;background:#fff;font:inherit;font-size:16px;color:#111;text-decoration:none;cursor:pointer}
+.mi>.ic{width:22px;height:22px;color:#1f3a5f}
+.mt small{display:block;margin-top:2px;font-size:12px;color:#666}
 .mi:active{background:#eef4ff}
 .mf{margin-top:auto;padding:12px 16px;font-size:12px;color:#666}
 #settings{left:0;right:0;bottom:0;max-width:600px;margin:0 auto;padding:16px 18px 24px;border-radius:16px 16px 0 0;transform:translateY(105%);box-shadow:0 -4px 16px rgba(0,0,0,.25)}
 .sh{font-size:17px;margin-bottom:14px}
 .sh button{background:none;border:0;font-size:22px;cursor:pointer;color:#333}
+.sh span .ic{width:20px;height:20px}
 .slabel{font-weight:700;margin-bottom:8px}.slabel span{float:right;color:#0b4fa8}
 .sctl{display:flex;align-items:center;gap:10px}
 .sctl input{flex:1;height:32px}
@@ -53,9 +61,43 @@ h3{margin:14px 0 6px}
 #tspv{margin:14px 0 10px;padding:10px 12px;background:#f3f7fc;border:1px solid #dbe5f1;border-radius:8px;font-size:calc(15px * var(--ts,1))}
 #tsreset{padding:8px 14px;font-size:14px}
 
+/* ---------- "Update timetable" editor (full screen) ---------- */
+#editor{position:fixed;left:0;right:0;top:0;bottom:0;z-index:1700;background:#f4f7fb;display:flex;flex-direction:column;visibility:hidden;transform:translateY(100%);transition:transform .25s,visibility 0s .25s}
+#editor.open{visibility:visible;transform:none;transition:transform .25s}
+#edbody{flex:1;overflow-y:auto;overscroll-behavior:contain;width:100%;max-width:640px;margin:0 auto;padding:12px 14px 24px}
+.edsec{background:#fff;border:1px solid #dbe3ee;border-radius:10px;padding:12px;margin-bottom:12px}
+.edsec h4{margin:0 0 8px;font-size:15px;color:#1f3a5f}
+.edsec label{display:block;font-size:13px;color:#444;margin:10px 0 3px}
+.edsec input[type=text],.edsec input[type=date],.edsec input[type=time],.edsec input[type=tel]{width:100%;padding:9px 10px;border:1px solid #b9c5d6;border-radius:8px;font:inherit;font-size:15px;background:#fff;color:#111}
+.edsec .chk{display:flex;align-items:center;gap:8px;font-size:14px;margin:10px 0;color:#111}
+.edsec .chk input{width:18px;height:18px}
+.edp{margin:4px 0 10px;font-size:13px;color:#444;line-height:1.5}
+.edp.small{font-size:12px;color:#666}
+.edbtns{display:flex;flex-wrap:wrap;gap:8px}
+.btn,.btn2,.btn3{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:8px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.btn{background:#1f3a5f;color:#fff;border:1px solid #1f3a5f;width:100%;padding:12px}
+.btn2{background:#fff;color:#1f3a5f;border:1px solid #1f3a5f}
+.btn3{background:#fff;color:#b3261e;border:1px solid #b3261e}
+.slotrow{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.slotrow .pn{width:22px;text-align:center;font-weight:700;color:#1f3a5f}
+.slotrow input[type=time]{flex:1;min-width:0}
+.slotrow .brkl{margin:0;white-space:nowrap}
+.xbtn{flex:none;width:38px;height:38px;border:1px solid #d3b4b0;background:#fff;color:#b3261e;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.erow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;padding-bottom:10px;border-bottom:1px dashed #d8e0ea}
+.erow input{flex:1 1 42%;min-width:0}
+#ed-grid details{border:1px solid #dbe3ee;border-radius:8px;margin-bottom:8px;padding:0 10px;background:#fbfdff}
+#ed-grid summary{padding:11px 0;font-weight:700;cursor:pointer;color:#1f3a5f}
+#ed-grid details[open] summary{border-bottom:1px solid #e3e9f1;margin-bottom:6px}
+#ed-grid details>label{margin:6px 0}
+.gbrk{margin:8px 0;padding:8px 10px;background:#f0f0f0;border-radius:6px;font-size:13px;color:#666}
+.edbar{display:flex;flex-direction:column;gap:8px;padding:10px 14px;background:#fff;border-top:1px solid #d5dde8;max-width:640px;width:100%;margin:0 auto}
+#edmsg{display:none;padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.5}
+#edmsg.warn{background:#fff3cd;border:1px solid #e0c36a;color:#5c4400}
+#edmsg.ok{background:#e8f7ec;border:1px solid #9bd3a8;color:#14532d}
+
 /* ---------- notice + refresh ---------- */
 #notice{display:none;margin:0 0 10px;padding:8px 12px;background:#fff3cd;border:1px solid #e0c36a;border-radius:6px;font-size:13px;text-align:center}
-#refresh{display:block;margin:0 auto 10px;padding:6px 14px;border:1px solid #888;background:#fff;border-radius:6px;cursor:pointer}
+#refresh{display:block;margin:0 auto 10px;padding:8px 16px;border:1px solid #888;background:#fff;border-radius:6px;cursor:pointer;font:inherit;font-size:14px}
 /* message shown under the Update button */
 #upmsg{display:none;max-width:480px;margin:0 auto 12px;padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.5;text-align:center}
 #upmsg.ok{background:#e8f7ec;border:1px solid #9bd3a8;color:#14532d}
@@ -78,7 +120,7 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}
 th,td{border:1px solid #333;text-align:center;padding:5px;vertical-align:middle;background:#fff;transition:background-color .4s}
 th{background:#444;color:#fff;font-size:11.5px}
 .ft th{background:#666;white-space:nowrap}.ft td{white-space:nowrap}
-.wa{margin-left:5px;text-decoration:none}
+.wa{margin-left:5px;text-decoration:none;color:#1a9e4b}
 .current{background:#d4f8d4!important;font-weight:700}
 .upcoming{background:#fff3cd!important;font-weight:700}
 .ended{background:#f0f0f0!important;color:#999}
@@ -111,20 +153,21 @@ footer{text-align:center;font-size:12px;margin:18px 0 6px;color:#555}
 </head>
 <body>
 <!-- ===== TOP BAR WITH MENU BUTTON ===== -->
-<div id="topbar"><b>Class Timetable</b><button id="menubtn" aria-label="Open menu">&#9776;</button></div>
+<div id="topbar"><b>Class Timetable</b><button id="menubtn" data-ic="menu" aria-label="Open menu"></button></div>
 
 <!-- ===== MENU (slides in from the right) ===== -->
 <div id="scrim"></div>
 <nav id="menu" aria-label="Menu">
-  <div class="mh"><span>Menu</span><button id="menuclose" aria-label="Close menu">&#10005;</button></div>
-  <button class="mi" id="mi-settings">⚙️ Settings</button>
-  <a class="mi" href="../privacy.html">🔒 Privacy Policy</a>
+  <div class="mh"><span>Menu</span><button id="menuclose" data-ic="x" aria-label="Close menu"></button></div>
+  <button class="mi" id="mi-edit" data-ic="edit"><span class="mt">Update timetable<small>Set your own college or branch timetable</small></span></button>
+  <button class="mi" id="mi-settings" data-ic="sliders"><span class="mt">Settings<small>Text size</small></span></button>
+  <a class="mi" href="../privacy.html" data-ic="lock"><span class="mt">Privacy Policy</span></a>
   <div class="mf" id="menuver"></div>
 </nav>
 
 <!-- ===== SETTINGS (slides up from the bottom) ===== -->
 <div id="settings" role="dialog" aria-label="Settings">
-  <div class="sh"><span>⚙️ Settings</span><button id="setclose" aria-label="Close settings">&#10005;</button></div>
+  <div class="sh"><span data-ic="sliders">Settings</span><button id="setclose" data-ic="x" aria-label="Close settings"></button></div>
   <div class="slabel">Text size <span id="tsval">100%</span></div>
   <div class="sctl">
     <button id="tsminus" aria-label="Smaller text">A&minus;</button>
@@ -135,6 +178,74 @@ footer{text-align:center;font-size:12px;margin:18px 0 6px;color:#555}
   <button id="tsreset">Reset to normal</button>
 </div>
 
+
+<!-- ===== UPDATE TIMETABLE: full screen form where a student builds "My timetable" ===== -->
+<div id="editor" role="dialog" aria-label="Update timetable">
+  <div class="mh"><span data-ic="edit">Update timetable</span><button id="edclose" data-ic="x" aria-label="Close"></button></div>
+  <div id="edbody">
+    <div class="edsec">
+      <h4>Which timetable is shown?</h4>
+      <p class="edp" id="ed-now"></p>
+      <div class="edbtns">
+        <button type="button" class="btn2" id="ed-switch"></button>
+        <button type="button" class="btn2" id="ed-copy">Copy official timetable into this form</button>
+      </div>
+      <p class="edp small" style="margin-top:10px">Fill in the form below for your own college or branch and press Save. Your timetable stays only on this phone. The official timetable is never changed.</p>
+    </div>
+
+    <div class="edsec">
+      <h4>College details</h4>
+      <label for="ed-inst">College / institute name</label><input type="text" id="ed-inst" maxlength="120" placeholder="Example: ABC Institute of Technology">
+      <label for="ed-branch">Branch / class</label><input type="text" id="ed-branch" maxlength="40" placeholder="Example: CSE">
+      <label for="ed-room">Room</label><input type="text" id="ed-room" maxlength="30" placeholder="Example: 204">
+      <label for="ed-sem">Semester / year</label><input type="text" id="ed-sem" maxlength="30" placeholder="Example: IV">
+      <label for="ed-wef">Timetable valid from (shown under the name)</label><input type="text" id="ed-wef" maxlength="30" placeholder="Example: 15-01-2027">
+      <label for="ed-start">Semester start date <small>(used for Academic Days. Leave empty to hide that section.)</small></label><input type="date" id="ed-start">
+    </div>
+
+    <div class="edsec">
+      <h4>Class periods</h4>
+      <p class="edp small">Set the start and end time of every period. Tick Break on the lunch break period, if you have one.</p>
+      <div id="ed-slots"></div>
+      <button type="button" class="btn2" id="ed-addslot" data-ic="plus">Add period</button>
+    </div>
+
+    <div class="edsec">
+      <h4>Weekly timetable</h4>
+      <p class="edp small">Open a day and type the subject for each period. Leave a period empty if there is no class. A day with nothing typed is left out. For a lab that takes two periods, type the same lab name in both periods.</p>
+      <div id="ed-grid"></div>
+    </div>
+
+    <div class="edsec">
+      <h4>Teachers (optional)</h4>
+      <p class="edp small">The subject must be written the same way as in the timetable, so the teacher name appears with the ongoing and next class. A phone number with country code (for example 919876543210) adds a WhatsApp button.</p>
+      <div id="ed-fac"></div>
+      <button type="button" class="btn2" data-add="ed-fac" data-ic="plus">Add teacher</button>
+    </div>
+
+    <div class="edsec">
+      <h4>Holidays (optional)</h4>
+      <label class="chk"><input type="checkbox" id="ed-sat3"> 3rd Saturday of every month is a holiday</label>
+      <label class="chk"><input type="checkbox" id="ed-sat4"> 4th Saturday of every month is a holiday</label>
+      <div id="ed-hol"></div>
+      <button type="button" class="btn2" data-add="ed-hol" data-ic="plus">Add holiday</button>
+    </div>
+
+    <div class="edsec">
+      <h4>Exams (optional)</h4>
+      <label for="ed-extitle">Exam name</label><input type="text" id="ed-extitle" maxlength="60" placeholder="Example: Mid Semester Exams">
+      <div id="ed-exm" style="margin-top:10px"></div>
+      <button type="button" class="btn2" data-add="ed-exm" data-ic="plus">Add exam</button>
+    </div>
+
+    <div class="edsec"><button type="button" class="btn3" id="ed-del" data-ic="trash">Delete my timetable</button></div>
+  </div>
+  <div class="edbar">
+    <div id="edmsg"></div>
+    <button type="button" class="btn" id="edsave" data-ic="check">Save and show my timetable</button>
+  </div>
+</div>
+
 <div id="app">
   <h2 id="title">Loading timetable...</h2>
   <div id="notice"></div>
@@ -143,8 +254,8 @@ footer{text-align:center;font-size:12px;margin:18px 0 6px;color:#555}
   <section id="view-tt">
     <div id="sb"><div id="clock">Loading...</div><div id="cs">Loading...</div></div>
     <div class="ts"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
-    <h3>Faculty List</h3>
-    <div class="ts"><table class="ft" id="ft"></table></div>
+    <h3 id="fh">Faculty List</h3>
+    <div class="ts" id="ftw"><table class="ft" id="ft"></table></div>
     <p><b>Legend:</b>
       <span style="background:#d4f8d4;padding:2px 6px">Current</span> |
       <span style="background:#fff3cd;padding:2px 6px">Upcoming</span> |
@@ -154,7 +265,7 @@ footer{text-align:center;font-size:12px;margin:18px 0 6px;color:#555}
 
   <!-- ===== ACADEMIC DAYS (shown below the timetable) ===== -->
   <section id="view-ac">
-    <h3 style="text-align:center;margin-top:22px">📅 Academic Days Count</h3>
+    <h3 style="text-align:center;margin-top:22px" data-ic="calendar">Academic Days Count</h3>
     <div class="card">
       <div id="dc" class="link"></div>
       <div id="ld" class="list"></div>
@@ -179,10 +290,10 @@ footer{text-align:center;font-size:12px;margin:18px 0 6px;color:#555}
   </section>
 
   <!-- ===== EXTRA SECTIONS (files listed under "extras" in timetable.json are loaded here) ===== -->
-  <div id="netnote">&#128246; You are offline. The timetable and Academic Days still work, but the syllabus links and previous-year papers need internet.</div>
+  <div id="netnote" data-ic="wifioff">You are offline. The timetable and Academic Days still work, but the syllabus links and previous-year papers need internet.</div>
   <div id="extras"></div>
 
-  <button id="refresh">&#x21bb; Update to latest version</button>
+  <button id="refresh" data-ic="refresh">Update to latest version</button>
   <div id="upmsg"></div>
   <footer>Unofficial student-made timetable app. Not published by the institute.<br><span id="upd"></span> &middot; <a href="../privacy.html">Privacy Policy</a></footer>
 </div>
@@ -191,21 +302,72 @@ footer{text-align:center;font-size:12px;margin:18px 0 6px;color:#555}
 <script>
 (()=>{
 /* ================================================================
-   1. LOADING DATA
-   INSTANT OPEN: the saved copy of timetable.json is shown immediately.
-   The check for a newer version runs silently in the background and the
-   screen refreshes by itself if something changed. Nobody waits for the network.
+   0. ICONS
+   Every icon in the app is an inline SVG (no emoji). An icon takes the colour of the text
+   around it. Static elements ask for one with data-ic="name"; code uses ic("name").
    ================================================================ */
 const $=i=>document.getElementById(i);
-const KEY="timetable_data_v1";          // localStorage key for the saved copy
+const IC={
+ menu:'<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>',
+ x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+ sliders:'<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+ lock:'<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+ calendar:'<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+ wifioff:'<line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+ check:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+ file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+ sun:'<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
+ moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+ user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+ coffee:'<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>',
+ book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+ star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+ flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
+ bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+ chat:'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+ refresh:'<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
+ edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+ activity:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+ trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+ plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'
+};
+const ic=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[n]||"")+'</svg>';
+// text -> safe text for HTML attributes / content
+const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+// put the icon in front of every element that has data-ic="name"
+document.querySelectorAll("[data-ic]").forEach(e=>e.insertAdjacentHTML("afterbegin",ic(e.dataset.ic)+" "));
+
+/* ================================================================
+   1. LOADING DATA
+   INSTANT OPEN: the saved copy of the timetable is shown immediately.
+   The check for a newer official version runs silently in the background and the
+   screen refreshes by itself if something changed. Nobody waits for the network.
+
+   Two timetables can exist on the phone:
+     OFFICIAL = timetable.json from GitHub (read-only, updated by the owner)
+     CUSTOM   = "My timetable" built by the student in Menu > Update timetable
+   DATA is the one currently on screen.
+   ================================================================ */
+const KEY="timetable_data_v1";          // localStorage: saved copy of the official timetable.json
+const CKEY="timetable_custom_v1";       // localStorage: the student's own timetable
+const PREF_KEY="timetable_prefs_v1";    // localStorage: text size + which timetable is shown
 let DATA=null;                          // the timetable currently on screen
+let OFFICIAL=null;                      // latest official timetable known on this phone
+let CUSTOM=null;                        // the student's own timetable (or null)
 let timer=null;                         // 1-second clock timer
 let checking=false;                     // true while an update check is running
 
+function loadPrefs(){try{return JSON.parse(localStorage.getItem(PREF_KEY)||"{}")||{}}catch(e){return{}}}
+const prefs=loadPrefs();
+function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs))}catch(e){}}
+try{CUSTOM=JSON.parse(localStorage.getItem(CKEY)||"null")}catch(e){}
+const mode=()=>prefs.mode==="custom"&&CUSTOM?"custom":"official";   // which timetable is shown
+
 // friendly texts (no technical "error" words)
-const MSG_OFFLINE="\uD83D\uDCF6 No internet connection. Your saved timetable and Academic Days still work offline. Checking for updates, the syllabus links and previous-year papers need internet. Please connect and try again.";
-const MSG_SERVER="\u26A0\uFE0F Could not reach the update server right now. You are seeing your saved timetable. Please try again in a minute.";
-const MSG_NEEDNET="\uD83D\uDCF6 This needs internet. Please connect and try again.";
+const MSG_OFFLINE="No internet connection. Your saved timetable and Academic Days still work offline. Checking for updates, the syllabus links and previous-year papers need internet. Please connect and try again.";
+const MSG_SERVER="Could not reach the update server right now. You are seeing your saved timetable. Please try again in a minute.";
+const MSG_NEEDNET="This needs internet. Please connect and try again.";
 
 // message box under the Update button (hides itself after 12 seconds)
 let sayTimer=null;
@@ -221,14 +383,19 @@ function toast(text){
 }
 // yellow banner at the top: "Timetable updated"
 function showNotice(text){const n=$("notice");n.textContent=text;n.style.display="block"}
-// show the "you are offline" banner above the extra sections only while offline
-function netUI(){$("netnote").style.display=navigator.onLine?"none":"block"}
+// show the "you are offline" banner above the extra sections only while offline (and only if there are extra sections)
+function netUI(){$("netnote").style.display=(navigator.onLine||!(DATA&&DATA.extras&&DATA.extras.length))?"none":"block"}
 
-// Look for a newer timetable.json. manual=true when the student pressed the Update button.
+// Put a timetable on the screen (used when switching between Official and My timetable)
+function applyData(d){
+  DATA=d;extrasDone=false;$("extras").innerHTML="";$("notice").style.display="none";start();
+}
+
+// Look for a newer official timetable.json. manual=true when the student pressed the Update button.
 async function checkForUpdate(manual){
   if(checking)return false;
   checking=true;
-  if(manual)say("\u23F3 Checking for updates...","ok");
+  if(manual)say("Checking for updates...","ok");
   try{
     if(!navigator.onLine)throw new Error("offline");
     // give up after 10 seconds so a weak network never hangs the button
@@ -240,12 +407,17 @@ async function checkForUpdate(manual){
       if(!r.ok)throw new Error("server");
       fresh=await r.json();
     }finally{clearTimeout(to)}
+    OFFICIAL=fresh;
+    try{localStorage.setItem(KEY,JSON.stringify(fresh))}catch(e){}
+    if(mode()==="custom"){                                                // student is viewing My timetable: keep it, just remember the new official copy
+      if(manual)say("You are viewing My timetable. The official timetable was checked too (version "+fresh.version+"). Open the menu and choose Update timetable to switch back to it.","ok");
+      return true;
+    }
     const changed=!DATA||JSON.stringify(fresh)!==JSON.stringify(DATA);   // any change, even without a version bump
     const newVer=!!DATA&&fresh.version!==DATA.version;
-    try{localStorage.setItem(KEY,JSON.stringify(fresh))}catch(e){}
     if(changed){DATA=fresh;start()}                                       // redraw the screen with the new data
-    if(newVer)showNotice("\u2705 Timetable updated to version "+fresh.version+" ("+fresh.updated+")");
-    if(manual)say(newVer?"\u2705 Updated! You now have version "+fresh.version+".":"\u2705 You already have the latest version ("+fresh.version+").","ok");
+    if(newVer)showNotice("Timetable updated to version "+fresh.version+" ("+fresh.updated+")");
+    if(manual)say(newVer?"Updated! You now have version "+fresh.version+".":"You already have the latest version ("+fresh.version+").","ok");
     return true;
   }catch(e){
     if(manual)say(navigator.onLine?MSG_SERVER:MSG_OFFLINE,"warn");        // background checks stay silent
@@ -256,19 +428,24 @@ async function checkForUpdate(manual){
 // App start: show the saved copy at once, then check for updates quietly.
 async function boot(){
   netUI();
-  let saved=null;
-  try{saved=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+  try{OFFICIAL=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+  if(mode()==="custom"){                                                  // student's own timetable: open at once
+    DATA=CUSTOM;
+    try{start()}catch(e){DATA=null;prefs.mode="official";savePrefs()}     // damaged copy: fall back to the official timetable
+    if(DATA){checkForUpdate(false);return}                                // official copy refreshed silently in the background
+  }
+  const saved=OFFICIAL;
   if(saved){
     DATA=saved;
     try{start()}catch(e){                                                 // saved copy damaged: forget it and download again
       try{localStorage.removeItem(KEY)}catch(x){}
-      DATA=null;await checkForUpdate(false);
+      DATA=null;OFFICIAL=null;await checkForUpdate(false);
     }
     if(DATA)checkForUpdate(false);                                        // background, not awaited
   }else{
     // very first launch: nothing saved yet, so the network is needed once
     await checkForUpdate(false);
-    if(!DATA)$("title").textContent=navigator.onLine?"Could not load the timetable yet. Press Update below to try again.":"\uD83D\uDCF6 Connect to the internet once to download your timetable.";
+    if(!DATA)$("title").textContent=navigator.onLine?"Could not load the timetable yet. Press Update below to try again.":"Connect to the internet once to download your timetable.";
   }
 }
 
@@ -304,11 +481,17 @@ let M={},R={},lunchCell,Bd=[],N=0;   // M[day]=array of cells per slot, R[day]=d
 function buildTimetable(){
   const sl=DATA.slots;N=sl.length;
   Bd=sl.map(s=>mins(s[0]));Bd.push(mins(sl[N-1][1]));                    // slot boundaries in minutes
-  $("title").innerHTML=DATA.institute.replace("&","&amp;")+"<br>Branch: "+DATA.branch+" | Room: "+DATA.room+" | Sem: "+DATA.semester+"<br>Timetable W.E.F: "+DATA.wef;
+  // heading: college name, then branch | room | semester, then W.E.F (empty parts are left out)
+  const parts=[];
+  if(DATA.branch)parts.push("Branch: "+DATA.branch);
+  if(DATA.room)parts.push("Room: "+DATA.room);
+  if(DATA.semester)parts.push("Sem: "+DATA.semester);
+  $("title").innerHTML=[String(DATA.institute||"My Timetable").replace("&","&amp;"),parts.join(" | "),DATA.wef?"Timetable W.E.F: "+DATA.wef:""].filter(Boolean).join("<br>");
   // header row
   $("thead").innerHTML="<tr><th>Day / Time</th>"+sl.map(s=>"<th>"+s[0]+"-"+s[1]+"</th>").join("")+"</tr>";
   // body rows
-  const tb=$("tbody");tb.innerHTML="";M={};R={};
+  const tb=$("tbody");tb.innerHTML="";M={};R={};lunchCell=null;
+  const hasLunch=DATA.lunch!==false;                                     // a student's own timetable may have no break
   const days=Object.keys(DATA.schedule);
   days.forEach((day,i)=>{
     const tr=tb.insertRow(),h=tr.insertCell(),m=[];
@@ -319,23 +502,30 @@ function buildTimetable(){
       for(let j=0;j<(span||1);j++)m.push(c);                              // a 2-slot lab fills 2 positions
     });
     add(DATA.schedule[day].before);
-    if(!i){lunchCell=tr.insertCell();lunchCell.rowSpan=days.length;lunchCell.innerHTML="<b>LUNCH</b>"}
-    m.push(lunchCell);
-    add(DATA.schedule[day].after);
+    if(hasLunch){
+      if(!i){lunchCell=tr.insertCell();lunchCell.rowSpan=days.length;lunchCell.innerHTML="<b>LUNCH</b>"}
+      m.push(lunchCell);
+    }
+    add(DATA.schedule[day].after||[]);
     M[day]=m;
   });
-  // faculty table
-  $("ft").innerHTML="<tr><th>Subject</th><th>Code</th><th>Faculty Name</th><th>Phone Number</th></tr>"+
+  // faculty table (hidden when there is no faculty list)
+  const hasF=!!(DATA.faculty&&DATA.faculty.length);
+  $("fh").style.display=$("ftw").style.display=hasF?"":"none";
+  const codeOf=f=>(f.code.indexOf("-")>0||f.code==="TG"?"-":f.code);
+  const showCode=hasF&&DATA.faculty.some(f=>codeOf(f)!=="-");              // drop the Code column if no teacher has a code
+  $("ft").innerHTML=!hasF?"":"<tr><th>Subject</th>"+(showCode?"<th>Code</th>":"")+"<th>Faculty Name</th><th>Phone Number</th></tr>"+
     DATA.faculty.map(f=>{
-      const ph=/^\d{10,15}$/.test(f.phone)?f.phone+' <a class="wa" href="https://wa.me/'+f.phone+'" target="_blank" rel="noopener">💬</a>':f.phone;
-      return'<tr data-code="'+f.code+'"><td>'+f.subject+"</td><td>"+(f.code.indexOf("-")>0||f.code==="TG"?"-":f.code)+"</td><td>"+f.name+"</td><td>"+ph+"</td></tr>";
+      const ph=/^\d{10,15}$/.test(f.phone)?f.phone+' <a class="wa" href="https://wa.me/'+f.phone+'" target="_blank" rel="noopener" aria-label="WhatsApp">'+ic("chat")+'</a>':f.phone;
+      return'<tr data-code="'+f.code+'"><td>'+f.subject+"</td>"+(showCode?"<td>"+codeOf(f)+"</td>":"")+"<td>"+f.name+"</td><td>"+ph+"</td></tr>";
     }).join("");
 }
 
 // which faculty entries teach in this cell?
 function fac(c){
-  const t=c.textContent.trim();
-  const k=DATA.faculty.filter(f=>f.match.some(x=>x==="TG"?t==="TG":t.includes(x))).map(f=>f.code);
+  const t=c.textContent.trim(),tl2=t.toLowerCase();
+  const hit=x=>x==="TG"?t==="TG":(DATA.ci?tl2.includes(x.toLowerCase()):t.includes(x));   // own timetables ignore capital letters
+  const k=DATA.faculty.filter(f=>f.match.some(hit)).map(f=>f.code);
   const nm=[...new Set(k.map(x=>DATA.faculty.find(f=>f.code===x).name))].join(" / ");
   return{k,nm};
 }
@@ -346,16 +536,16 @@ function tick(){
   const now=new Date();
   const ns=now.getHours()*3600+now.getMinutes()*60+now.getSeconds(),nm=now.getHours()*60+now.getMinutes();
   const wd=now.toLocaleDateString("en-US",{weekday:"long"}),m=M[wd],h=hol(now),ex=DATA.exams[K(now)],cs=$("cs");
-  const ST=D(DATA.semesterStart);let off=true;
-  $("clock").textContent="🕒 "+now.toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"})+" | "+now.toLocaleTimeString("en-US");
+  const ST=DATA.semesterStart?D(DATA.semesterStart):new Date(0);let off=true;   // no start date = classes already running
+  $("clock").innerHTML=ic("clock")+" "+now.toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"})+" | "+now.toLocaleTimeString("en-US");
   // clear old highlights
   document.querySelectorAll("#view-tt .current,#view-tt .upcoming,#view-tt .ended,#view-tt .tm,#view-tt .tr0").forEach(e=>e.classList.remove("current","upcoming","ended","tm","tr0"));
   if(R[wd])R[wd].classList.add("tr0");
 
-  if(ex)cs.innerHTML="📝 <b>Exam Today:</b> "+ex.map(e=>e.join(" ")).join(" | ");
-  else if(h)cs.innerHTML="🏖️ <b>Day Off:</b> "+h;
-  else if(now<ST)cs.innerHTML="⏳ Classes start "+fd(ST);
-  else if(!m)cs.innerHTML="🛏️ No classes scheduled for today.";
+  if(ex)cs.innerHTML=ic("file")+" <b>Exam Today:</b> "+ex.map(e=>e.join(" ")).join(" | ");
+  else if(h)cs.innerHTML=ic("sun")+" <b>Day Off:</b> "+h;
+  else if(now<ST)cs.innerHTML=ic("clock")+" Classes start "+fd(ST);
+  else if(!m)cs.innerHTML=ic("moon")+" No classes scheduled for today.";
   else{
     off=false;
     const c=Bd.findIndex((b,i)=>i<N&&nm>=b&&nm<Bd[i+1]);                 // current slot index (-1 if none)
@@ -369,9 +559,9 @@ function tick(){
     }
     S.forEach((s,c)=>c.classList.add(s));
     for(const k in F)document.querySelectorAll('#ft tr[data-code="'+k+'"] td').forEach(td=>td.classList.add(F[k]));
-    let t="",ic="👩‍🏫";
+    let t="",icn="user";
     if(c>=0&&m[c].textContent.trim()){
-      const x=m[c],i=fac(x),l=Bd[fe+1]*60-ns,s=x.textContent.trim();if(s==="LUNCH")ic="🍽️";
+      const x=m[c],i=fac(x),l=Bd[fe+1]*60-ns,s=x.textContent.trim();if(s==="LUNCH")icn="coffee";
       t+='<b>Ongoing:</b> <span class="on-c">'+s+(i.nm?" — "+i.nm:"")+'</span> | Ends in <span class="'+tc(l)+'">'+tl(l)+"</span>. ";
     }
     if(n>=0&&m[n].textContent.trim()){
@@ -379,8 +569,8 @@ function tick(){
       const x=m[j],i=fac(x),u=Bd[j]*60-ns;
       t+='<b>Next:</b> <span class="nx">'+x.textContent.trim()+(i.nm?" — "+i.nm:"")+'</span> | Starts in <span class="'+tc(u)+'">'+tl(u)+"</span>";
     }
-    if(t){if(c<0)ic="⏳";cs.innerHTML=ic+" "+t}
-    else cs.innerHTML="✅ All classes for today have ended.";
+    if(t){if(c<0)icn="clock";cs.innerHTML=ic(icn)+" "+t}
+    else cs.innerHTML=ic("check")+" All classes for today have ended.";
   }
   // highlight the next working day's column when today is over / off
   if(off||nm>=Bd[N]){
@@ -398,10 +588,14 @@ function tick(){
 
 /* ================================================================
    4. ACADEMIC DAYS SECTION
+   (hidden for a student's own timetable when no semester start date was entered)
    ================================================================ */
 let cd=new Date();                                                       // month shown in the calendar
 
 function buildAcademic(){
+  const has=!!DATA.semesterStart;
+  $("view-ac").style.display=has?"":"none";
+  if(!has)return;
   const S=D(DATA.semesterStart),T=D(K(new Date()));
   let a=0,s=0,h=0;const all=[],hols=[];
   for(let d=new Date(S);d<=T;d.setDate(d.getDate()+1)){
@@ -410,31 +604,32 @@ function buildAcademic(){
     all.push([new Date(d),n]);
   }
   $("dc").innerHTML="Academic Days Completed: "+a+' <small style="font-weight:400;color:#555">(tap to expand)</small>';
-  $("ap").innerHTML="📚 Academic Progress: <b>"+a+" Days</b>";
-  $("sp").innerHTML="🛌 Sundays Passed: <b>"+s+"</b>";
-  $("hp").innerHTML="🎉 Holidays: "+h+' Taken <small style="font-weight:400;color:#555">(tap to expand)</small>';
-  $("du").innerHTML="🏁 Sem "+DATA.semester+" Started: <b>"+S.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+"</b><br>Total Duration: "+(Math.round((T-S)/DAY)+1)+" days";
+  $("ap").innerHTML=ic("book")+" Academic Progress: <b>"+a+" Days</b>";
+  $("sp").innerHTML=ic("moon")+" Sundays Passed: <b>"+s+"</b>";
+  $("hp").innerHTML=ic("star")+" Holidays: "+h+' Taken <small style="font-weight:400;color:#555">(tap to expand)</small>';
+  $("du").innerHTML=ic("flag")+" Sem "+(DATA.semester||"")+" Started: <b>"+S.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+"</b><br>Total Duration: "+(Math.round((T-S)/DAY)+1)+" days";
   $("ld").innerHTML=all.slice().reverse().map(([d,n])=>'<div class="'+(n==="Sunday"?"s":n?"h":"a")+'">'+fd(d)+" - "+(n||"Academic Day")+"</div>").join("");
   $("lh").innerHTML=hols.map(([d,n])=>'<div class="'+(d<T?"p":"h")+'"><b>'+fd(d)+":</b> "+n+"</div>").join("")||"<div>No holidays yet.</div>";
-  $("nh").textContent="";
+  $("nh").innerHTML="";
   for(let d=new Date(T);d<new Date(T.getFullYear(),T.getMonth()+3);){
     d.setDate(d.getDate()+1);const n=hol(d);
-    if(n&&n!=="Sunday"){$("nh").textContent="🎈 Next Holiday: "+n+" on "+fd(d);break}
+    if(n&&n!=="Sunday"){$("nh").innerHTML=ic("bell")+" Next Holiday: "+n+" on "+fd(d);break}
   }
   // exam card
   const ks=Object.keys(DATA.exams).sort();
   if(!ks.length||T>D(ks[ks.length-1])){$("en").innerHTML=""}
   else{
     const a0=D(ks[0]),z=D(ks[ks.length-1]),n=Math.round((a0-T)/DAY);
-    const[big,sm,sub]=T<a0?[n,n===1?"day left":"days left","Starts "+fd(a0)]:["🔥","in progress","Until "+fd(z)];
-    $("en").innerHTML='<div class="ex"><div class="eh"><div><b>🗓️ '+DATA.examTitle+"</b><small>"+sub+'</small></div><div class="ec"><b>'+big+"</b><small>"+sm+"</small></div></div>"+
+    const[big,sm,sub]=T<a0?[n,n===1?"day left":"days left","Starts "+fd(a0)]:[ic("activity"),"in progress","Until "+fd(z)];
+    $("en").innerHTML='<div class="ex"><div class="eh"><div><b>'+ic("calendar")+" "+DATA.examTitle+"</b><small>"+sub+'</small></div><div class="ec"><b>'+big+"</b><small>"+sm+"</small></div></div>"+
       ks.map(k=>{const d=D(k);return'<div class="er '+(d<T?"d":+d===+T?"t":"")+'"><b>'+d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"})+"</b>"+
-        DATA.exams[k].map(([x,t])=>"<div>"+x+" <i>(🕒 "+t+")</i></div>").join("")+"</div>"}).join("")+"</div>";
+        DATA.exams[k].map(([x,t])=>"<div>"+x+(t?" <i>("+t+")</i>":"")+"</div>").join("")+"</div>"}).join("")+"</div>";
   }
   drawCal();
 }
 
 function drawCal(){
+  if(!DATA.semesterStart)return;
   const S=D(DATA.semesterStart),T=D(K(new Date()));
   cd.setDate(1);const m=cd.getMonth(),y=cd.getFullYear(),last=new Date(y,m+1,0).getDate();
   $("my").textContent=cd.toLocaleDateString("en-US",{month:"long",year:"numeric"});
@@ -444,7 +639,7 @@ function drawCal(){
     const t=DATA.exams[k]?"exm":n==="Sunday"?"sun":n?"hol":"acd";
     if(t==="acd"&&d>=S)ac++;
     const wd=d.toLocaleDateString("en-GB",{weekday:"short"});
-    if(t==="exm")ex+="<li"+(d<T?' class="p"':"")+"><b>"+i+" "+wd+":</b>"+DATA.exams[k].map(([x,tm])=>"<div>"+x+" <i>("+tm+")</i></div>").join("")+"</li>";
+    if(t==="exm")ex+="<li"+(d<T?' class="p"':"")+"><b>"+i+" "+wd+":</b>"+DATA.exams[k].map(([x,tm])=>"<div>"+x+(tm?" <i>("+tm+")</i>":"")+"</div>").join("")+"</li>";
     if(t==="hol")hl+="<li"+(d<T?' class="p"':"")+"><b>"+i+" "+wd+":</b> "+n+"</li>";
     html+='<div class="'+t+(d>=S&&d<=T?" past":"")+(+d===+T?" now":"")+'">'+i+"</div>";
   }
@@ -456,12 +651,13 @@ function drawCal(){
    5. EXTRA SECTIONS
    Every entry in timetable.json "extras" is a small HTML file (HTML + <style> + <script>)
    that is fetched and shown below Academic Days. Add a section = add a file + one line
-   in timetable.json. No Play Store update needed.
+   in timetable.json. No Play Store update needed. (A student's own timetable has none.)
    ================================================================ */
 let extrasDone=false;                                                    // load only once per app launch
 let extrasOfflineLoad=false;                                             // true if they were loaded while offline (reload when internet returns)
 async function loadExtras(){
-  if(extrasDone||!DATA.extras||!DATA.extras.length)return;
+  if(extrasDone)return;
+  if(!DATA.extras||!DATA.extras.length){$("extras").innerHTML="";extrasDone=true;return}
   const box=$("extras");box.innerHTML="";let failed=false;
   for(const ex of DATA.extras){
     const wrap=document.createElement("section");wrap.style.marginTop="22px";
@@ -487,9 +683,9 @@ async function loadExtras(){
    6. START-UP AND BUTTONS
    ================================================================ */
 function start(){
-  buildTimetable();buildAcademic();loadExtras();
-  $("upd").textContent="Timetable v"+DATA.version+" · updated "+DATA.updated;
-  $("menuver").textContent="Class Timetable · data v"+DATA.version+" · "+DATA.updated;
+  buildTimetable();buildAcademic();loadExtras();netUI();
+  $("upd").textContent=DATA.custom?"My timetable · saved "+DATA.updated:"Timetable v"+DATA.version+" · updated "+DATA.updated;
+  $("menuver").textContent=DATA.custom?"Class Timetable · My timetable":"Class Timetable · data v"+DATA.version+" · "+DATA.updated;
   clearInterval(timer);timer=setInterval(tick,1000);tick();
 }
 const toggle=id=>{const e=$(id).style;e.display=e.display==="block"?"none":"block"};
@@ -515,20 +711,18 @@ document.addEventListener("click",ev=>{
   ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
   toast(MSG_NEEDNET);
 },true);
+
 /* ================================================================
    7. MENU AND SETTINGS (text size)
    - Menu button (top right) opens the menu; "Settings" opens the settings sheet.
    - Text size is saved on the phone (localStorage) and applied with CSS zoom on the page.
-   - The Android back button closes an open menu/settings instead of leaving the app.
+   - The Android back button closes an open menu/settings/editor instead of leaving the app.
    ================================================================ */
-const PREF_KEY="timetable_prefs_v1";
-function loadPrefs(){try{return JSON.parse(localStorage.getItem(PREF_KEY)||"{}")||{}}catch(e){return{}}}
-const prefs=loadPrefs();
 function setTextSize(pct,save){
   pct=Math.min(160,Math.max(50,Math.round(pct/5)*5));                    // 50% .. 160%, steps of 5
   document.documentElement.style.setProperty("--ts",pct/100);
   $("tsr").value=pct;$("tsval").textContent=pct+"%";
-  if(save!==false){prefs.textScale=pct;try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs))}catch(e){}}
+  if(save!==false){prefs.textScale=pct;savePrefs()}
 }
 setTextSize(prefs.textScale||100,false);                                 // show the saved size on the slider
 $("tsr").oninput=e=>setTextSize(+e.target.value);
@@ -536,11 +730,12 @@ $("tsminus").onclick=()=>setTextSize(+$("tsr").value-5);
 $("tsplus").onclick=()=>setTextSize(+$("tsr").value+5);
 $("tsreset").onclick=()=>setTextSize(100);
 
-let layer=null;                                                          // "menu", "settings" or null
+let layer=null;                                                          // "menu", "settings", "editor" or null
 function paintLayer(){
   $("menu").classList.toggle("open",layer==="menu");
   $("settings").classList.toggle("open",layer==="settings");
-  $("scrim").style.display=layer?"block":"none";
+  $("editor").classList.toggle("open",layer==="editor");
+  $("scrim").style.display=layer&&layer!=="editor"?"block":"none";
 }
 function showLayer(name){
   const had=layer!==null;
@@ -559,6 +754,246 @@ $("scrim").onclick=hideLayer;
 $("setclose").onclick=hideLayer;
 $("mi-settings").onclick=()=>showLayer("settings");
 document.addEventListener("keydown",e=>{if(e.key==="Escape")hideLayer()});
+
+/* ================================================================
+   8. UPDATE TIMETABLE  (Menu > Update timetable)
+   A student builds "My timetable" for their own college / branch:
+   details, class periods, the weekly grid, teachers, holidays and exams.
+   It is saved only on the phone (localStorage) and can be shown instead of the
+   official timetable. Nothing is sent anywhere.
+   The form is converted to the same data format as timetable.json, so the whole app
+   (countdowns, highlighting, Academic Days) works on it without changes.
+   ================================================================ */
+const DAYS6=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const hm=m=>P(Math.floor(m/60)%24)+":"+P(m%60);                          // minutes -> "13:20"
+const clean=s=>String(s==null?"":s).replace(/[<>|]/g,"").trim();          // remove characters that could break the page
+let ED={slots:[],cells:{},thirdFrom:""};                                  // what is in the form right now
+
+// an empty starting point: 7 periods, break after period 4
+const BLANK={institute:"",branch:"",room:"",semester:"",wef:"",semesterStart:"",
+  slots:[["09:00","09:50"],["09:50","10:40"],["10:40","11:30"],["11:30","12:20"],["12:20","13:00"],["13:00","13:50"],["13:50","14:40"]],
+  schedule:{Monday:{before:["","","",""],after:["",""]}},faculty:[],holidays:{},exams:{},examTitle:""};
+
+// simple lists with several text boxes per row (teachers, holidays, exams)
+const ROWDEF={
+  "ed-fac":[["Subject (as typed in timetable)","text"],["Code (optional)","text"],["Teacher name","text"],["Phone with country code (optional)","tel"]],
+  "ed-hol":[["Date","date"],["Holiday name","text"]],
+  "ed-exm":[["Date","date"],["Subject","text"],["Time (e.g. 10:00-1:00)","text"]]
+};
+function rowsRender(id,rows){
+  const defs=ROWDEF[id];
+  $(id).innerHTML=rows.map((r,i)=>'<div class="erow">'+defs.map((d,j)=>'<input type="'+d[1]+'" placeholder="'+d[0]+'" aria-label="'+d[0]+'" value="'+esc(r[j]||"")+'">').join("")+
+    '<button type="button" class="xbtn" data-rm="'+id+':'+i+'" aria-label="Remove row">'+ic("trash")+'</button></div>').join("");
+}
+function rowsRead(id,keepBlank){
+  const out=[];
+  $(id).querySelectorAll(".erow").forEach(row=>{
+    const v=[...row.querySelectorAll("input")].map(x=>x.value.trim());
+    if(keepBlank||v.some(Boolean))out.push(v);
+  });
+  return out;
+}
+
+// --- class periods ---
+function renderSlots(){
+  $("ed-slots").innerHTML=ED.slots.map((s,i)=>
+    '<div class="slotrow"><span class="pn">'+(i+1)+'</span><input type="time" value="'+esc(s.s)+'" aria-label="Start time of period '+(i+1)+'"><span>to</span>'+
+    '<input type="time" value="'+esc(s.e)+'" aria-label="End time of period '+(i+1)+'">'+
+    '<label class="chk brkl"><input type="checkbox" class="brk"'+(s.brk?" checked":"")+'> Break</label>'+
+    '<button type="button" class="xbtn" data-rmslot="'+i+'" aria-label="Remove period '+(i+1)+'">'+ic("trash")+'</button></div>').join("");
+}
+function readSlots(){
+  const rows=[...$("ed-slots").querySelectorAll(".slotrow")];
+  if(!rows.length)return;
+  ED.slots=rows.map(r=>{const t=r.querySelectorAll("input[type=time]");return{s:t[0].value,e:t[1].value,brk:r.querySelector(".brk").checked}});
+}
+// --- weekly grid (one folding block per day) ---
+function renderGrid(){
+  const g=$("ed-grid");
+  const open=new Set([...g.querySelectorAll("details[open]")].map(x=>x.dataset.day));
+  if(!g.children.length)open.add("Monday");
+  g.innerHTML=DAYS6.map(day=>{
+    const cells=ED.cells[day]||[];
+    return'<details data-day="'+day+'"'+(open.has(day)?" open":"")+"><summary>"+day+"</summary>"+
+      ED.slots.map((s,i)=>{
+        const tm=s.s&&s.e?" ("+esc(s.s)+"-"+esc(s.e)+")":"";
+        return s.brk?'<div class="gbrk">Period '+(i+1)+tm+": Break</div>":
+          '<label>Period '+(i+1)+tm+'<input type="text" maxlength="40" data-day="'+day+'" data-i="'+i+'" value="'+esc(cells[i])+'" placeholder="Subject (empty = no class)"></label>';
+      }).join("")+"</details>";
+  }).join("");
+}
+function readCells(){
+  $("ed-grid").querySelectorAll("input[data-day]").forEach(inp=>{
+    const d=inp.dataset.day;(ED.cells[d]=ED.cells[d]||[])[+inp.dataset.i]=inp.value;
+  });
+}
+function fixCells(){DAYS6.forEach(d=>{const c=ED.cells[d]=ED.cells[d]||[];while(c.length<ED.slots.length)c.push("")})}
+function syncAll(){readSlots();readCells();fixCells()}
+
+// message line above the Save button
+function edmsg(text,kind){const e=$("edmsg");e.textContent=text||"";e.className=kind||"";e.style.display=text?"block":"none"}
+// "Showing now" line and the switch button at the top of the editor
+function edStatus(){
+  const m=mode();
+  $("ed-now").innerHTML="Showing now: <b>"+(m==="custom"?"My timetable":"Official timetable")+"</b>";
+  const b=$("ed-switch");
+  b.style.display=(m==="custom"||CUSTOM)?"":"none";
+  b.textContent=m==="custom"?"Show the official timetable":"Show my timetable";
+}
+
+// fill the whole form from a timetable object (or the blank template)
+function dataToForm(d){
+  d=d||BLANK;
+  $("ed-inst").value=d.institute||"";$("ed-branch").value=d.branch||"";$("ed-room").value=d.room||"";
+  $("ed-sem").value=d.semester||"";$("ed-wef").value=d.wef||"";$("ed-start").value=d.semesterStart||"";
+  ED={slots:d.slots.map(s=>({s:s[0],e:s[1],brk:false})),cells:{},thirdFrom:d.thirdSaturdayHolidayFrom||""};
+  const days=Object.keys(d.schedule);
+  // the break is the slot right after the "before" classes of the first day
+  const hasBreak=d.lunch!==false&&days.length>0;
+  const brk=hasBreak?d.schedule[days[0]].before.reduce((n,x)=>n+(+String(x).split("|")[1]||1),0):-1;
+  if(brk>=0&&brk<ED.slots.length)ED.slots[brk].brk=true;
+  DAYS6.forEach(day=>{
+    const out=ED.slots.map(()=>""),sc=d.schedule[day];
+    if(sc){
+      let pos=0;
+      const put=arr=>arr.forEach(x=>{const[nm,sp]=String(x).split("|");for(let j=0;j<(+sp||1);j++){if(pos<out.length)out[pos]=nm;pos++}});
+      put(sc.before);
+      if(hasBreak)pos++;                                                  // skip the break slot
+      put(sc.after||[]);
+    }
+    ED.cells[day]=out;
+  });
+  renderSlots();renderGrid();
+  rowsRender("ed-fac",(d.faculty||[]).map(f=>[(f.match&&f.match[0])||f.subject||"",(/^X-/.test(f.code)||f.code.indexOf("-")>0||f.code==="TG")?"":f.code,f.name==="-"?"":f.name||"",/^\d{10,15}$/.test(f.phone)?f.phone:""]));
+  rowsRender("ed-hol",Object.keys(d.holidays||{}).sort().map(k=>[k,d.holidays[k]]));
+  rowsRender("ed-exm",Object.keys(d.exams||{}).sort().flatMap(k=>d.exams[k].map(e=>[k,e[0],e[1]||""])));
+  $("ed-sat3").checked=!!d.thirdSaturdayHolidayFrom;$("ed-sat4").checked=!!d.fourthSaturdayHoliday;
+  $("ed-extitle").value=d.examTitle||"";
+}
+
+// turn the form into a timetable object (same format as timetable.json). Returns {err} or {data}.
+function formToData(){
+  const sl=ED.slots;
+  for(let i=0;i<sl.length;i++){
+    if(!sl[i].s||!sl[i].e)return{err:"Period "+(i+1)+": please set both the start and the end time."};
+    if(mins(sl[i].e)<=mins(sl[i].s))return{err:"Period "+(i+1)+": the end time must be after the start time."};
+    if(i&&mins(sl[i].s)<=mins(sl[i-1].s))return{err:"Period "+(i+1)+" must start after period "+i+". Please keep the periods in time order."};
+  }
+  const brk=sl.findIndex(x=>x.brk);                                       // index of the break period (-1 = none)
+  // two or more side-by-side cells with the same LAB / practical name become one wide cell
+  const pack=arr=>{
+    const out=[];
+    for(let i=0;i<arr.length;i++){
+      let n=1;while(/lab|practical/i.test(arr[i])&&arr[i+n]===arr[i])n++;
+      out.push(n>1?arr[i]+"|"+n:arr[i]);i+=n-1;
+    }
+    return out;
+  };
+  const schedule={};
+  DAYS6.forEach(day=>{
+    const c=(ED.cells[day]||[]).slice(0,sl.length).map(clean);
+    while(c.length<sl.length)c.push("");
+    if(!c.some((x,i)=>i!==brk&&x))return;                                 // a day with no classes is left out of the timetable
+    schedule[day]=brk>=0?{before:pack(c.slice(0,brk)),after:pack(c.slice(brk+1))}:{before:pack(c),after:[]};
+  });
+  if(!Object.keys(schedule).length)return{err:"Please type at least one class in the weekly timetable."};
+  // teachers
+  const used=new Set();
+  const faculty=rowsRead("ed-fac").map((r,i)=>{
+    const[sub,code,name,ph]=r.map(clean);
+    let cd2=code;if(!cd2||used.has(cd2))cd2="X-"+(i+1);used.add(cd2);   // every teacher needs a unique code
+    const p=ph.replace(/[\s+\-]/g,"");
+    return{subject:sub||name,code:cd2,name:name||"-",phone:/^\d{10,15}$/.test(p)?p:(ph||"-"),match:sub?[sub]:[]};
+  });
+  const holidays={};rowsRead("ed-hol").forEach(([d,n])=>{if(d)holidays[d]=clean(n)||"Holiday"});
+  const exams={};rowsRead("ed-exm").forEach(([d,s,t])=>{if(d&&s)(exams[d]=exams[d]||[]).push([clean(s),clean(t)])});
+  return{data:{
+    custom:true,lunch:brk>=0,ci:true,version:"mine",updated:K(new Date()),
+    institute:clean($("ed-inst").value)||"My Timetable",branch:clean($("ed-branch").value),room:clean($("ed-room").value),
+    semester:clean($("ed-sem").value),wef:clean($("ed-wef").value),semesterStart:$("ed-start").value||"",
+    slots:sl.map(x=>[x.s,x.e]),schedule,faculty,holidays,
+    fourthSaturdayHoliday:$("ed-sat4").checked,
+    thirdSaturdayHolidayFrom:$("ed-sat3").checked?(ED.thirdFrom||"1900-01"):"",
+    extras:[],examTitle:clean($("ed-extitle").value)||"Exams",exams
+  }};
+}
+
+// switch to the official timetable (downloads it first if this phone never had it)
+async function useOfficial(){
+  if(OFFICIAL){prefs.mode="official";savePrefs();applyData(OFFICIAL);return true}
+  if(!navigator.onLine){toast(MSG_NEEDNET);return false}
+  prefs.mode="official";savePrefs();
+  const keep=DATA;DATA=null;extrasDone=false;
+  await checkForUpdate(false);
+  if(DATA)return true;
+  DATA=keep;prefs.mode="custom";savePrefs();toast(MSG_SERVER);return false;
+}
+function useCustom(){prefs.mode="custom";savePrefs();applyData(CUSTOM)}
+
+function openEditor(){
+  dataToForm(CUSTOM);edStatus();edmsg("");
+  $("edbody").scrollTop=0;showLayer("editor");
+}
+$("mi-edit").onclick=openEditor;
+$("edclose").onclick=hideLayer;
+
+// clicks inside the editor (add / remove rows and periods)
+$("editor").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.rmslot!==undefined){
+    syncAll();
+    if(ED.slots.length<=1){edmsg("Keep at least one period.","warn");return}
+    const j=+b.dataset.rmslot;ED.slots.splice(j,1);DAYS6.forEach(d=>ED.cells[d].splice(j,1));
+    renderSlots();renderGrid();return;
+  }
+  if(b.dataset.add){const id=b.dataset.add,rows=rowsRead(id,true);rows.push([]);rowsRender(id,rows);return}
+  if(b.dataset.rm){const[id,i]=b.dataset.rm.split(":"),rows=rowsRead(id,true);rows.splice(+i,1);rowsRender(id,rows)}
+});
+$("ed-addslot").onclick=()=>{
+  syncAll();
+  const last=ED.slots[ED.slots.length-1],s=last&&last.e?last.e:"";
+  ED.slots.push({s:s,e:s?hm(mins(s)+50):"",brk:false});                  // new period: starts when the last one ends, 50 minutes long
+  fixCells();renderSlots();renderGrid();
+};
+// ticking "Break" on one period un-ticks the others; changing a time updates the labels in the weekly grid
+$("ed-slots").addEventListener("change",e=>{
+  if(e.target.classList.contains("brk")&&e.target.checked)$("ed-slots").querySelectorAll(".brk").forEach(x=>{if(x!==e.target)x.checked=false});
+  syncAll();renderGrid();
+});
+
+$("ed-switch").onclick=async()=>{
+  if(mode()==="custom"){if(await useOfficial()){hideLayer();toast("Showing the official timetable.")}}
+  else if(CUSTOM){useCustom();hideLayer();toast("Showing your timetable.")}
+};
+$("ed-copy").onclick=()=>{
+  if(!OFFICIAL){toast(MSG_NEEDNET);return}
+  dataToForm(OFFICIAL);
+  edmsg("The official timetable was copied into this form. Change anything you like, then press Save.","ok");
+};
+$("edsave").onclick=()=>{
+  syncAll();
+  const r=formToData();
+  if(r.err){edmsg(r.err,"warn");return}
+  try{localStorage.setItem(CKEY,JSON.stringify(r.data))}
+  catch(e){edmsg("Could not save on this phone (storage is full or blocked). Please free some space and try again.","warn");return}
+  CUSTOM=r.data;prefs.mode="custom";savePrefs();
+  applyData(CUSTOM);hideLayer();toast("Saved. You are now viewing My timetable.");
+};
+let delArm=null;                                                          // delete needs two taps within 4 seconds
+$("ed-del").onclick=async()=>{
+  const b=$("ed-del");
+  if(!CUSTOM){edmsg("You have not saved your own timetable yet.","warn");return}
+  if(!delArm){b.textContent="Tap again to delete";delArm=setTimeout(()=>{delArm=null;b.textContent="Delete my timetable"},4000);return}
+  clearTimeout(delArm);delArm=null;b.textContent="Delete my timetable";
+  const wasShown=mode()==="custom";
+  CUSTOM=null;try{localStorage.removeItem(CKEY)}catch(e){}
+  if(wasShown){
+    prefs.mode="official";savePrefs();
+    if(OFFICIAL)applyData(OFFICIAL);
+    else{clearInterval(timer);DATA=null;$("title").textContent="Connect to the internet once to download the official timetable.";await checkForUpdate(false)}
+  }
+  dataToForm(null);edStatus();edmsg("Your timetable was deleted.","ok");
+};
 
 // register the offline service worker
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
