@@ -111,7 +111,7 @@ footer{text-align:center;font-size:12px;margin:18px 0 6px;color:#555}
 </head>
 <body>
 <!-- ===== TOP BAR WITH MENU BUTTON ===== -->
-<div id="topbar"><b>📅 Class Timetable</b><button id="menubtn" aria-label="Open menu">&#9776;</button></div>
+<div id="topbar"><b>Class Timetable</b><button id="menubtn" aria-label="Open menu">&#9776;</button></div>
 
 <!-- ===== MENU (slides in from the right) ===== -->
 <div id="scrim"></div>
@@ -128,7 +128,7 @@ footer{text-align:center;font-size:12px;margin:18px 0 6px;color:#555}
   <div class="slabel">Text size <span id="tsval">100%</span></div>
   <div class="sctl">
     <button id="tsminus" aria-label="Smaller text">A&minus;</button>
-    <input type="range" id="tsr" min="80" max="160" step="5" value="100" aria-label="Text size">
+    <input type="range" id="tsr" min="50" max="160" step="5" value="100" aria-label="Text size">
     <button id="tsplus" aria-label="Larger text">A+</button>
   </div>
   <div id="tspv">Sample: AE (EX305) — Prof. Braj Soni</div>
@@ -525,7 +525,7 @@ const PREF_KEY="timetable_prefs_v1";
 function loadPrefs(){try{return JSON.parse(localStorage.getItem(PREF_KEY)||"{}")||{}}catch(e){return{}}}
 const prefs=loadPrefs();
 function setTextSize(pct,save){
-  pct=Math.min(160,Math.max(80,Math.round(pct/5)*5));                    // 80% .. 160%, steps of 5
+  pct=Math.min(160,Math.max(50,Math.round(pct/5)*5));                    // 50% .. 160%, steps of 5
   document.documentElement.style.setProperty("--ts",pct/100);
   $("tsr").value=pct;$("tsval").textContent=pct+"%";
   if(save!==false){prefs.textScale=pct;try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs))}catch(e){}}
