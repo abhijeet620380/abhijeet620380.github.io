@@ -1,0 +1,29 @@
+name: Build app
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.13" }
+      - name: Icon and signing key
+        env: { KEYSTORE_B64: "${{ secrets.KEYSTORE_B64 }}" }
+        run: |
+          mkdir -p app/src/main/res/mipmap-xxxhdpi
+          curl -fsSL https://abhijeet620380.github.io/timetable/icons/icon-192.png -o app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          echo "$KEYSTORE_B64" | base64 -d > signing.keystore
+      - name: Build
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle assembleRelease bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: timetable-app
+          path: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/bundle/release/*.aab
