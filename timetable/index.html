@@ -85,11 +85,17 @@ h3{margin:14px 0 6px}
 .xbtn{flex:none;width:38px;height:38px;border:1px solid #d3b4b0;background:#fff;color:#b3261e;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .erow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;padding-bottom:10px;border-bottom:1px dashed #d8e0ea}
 .erow input{flex:1 1 42%;min-width:0}
-#ed-grid details{border:1px solid #dbe3ee;border-radius:8px;margin-bottom:8px;padding:0 10px;background:#fbfdff}
-#ed-grid summary{padding:11px 0;font-weight:700;cursor:pointer;color:#1f3a5f}
-#ed-grid details[open] summary{border-bottom:1px solid #e3e9f1;margin-bottom:6px}
-#ed-grid details>label{margin:6px 0}
-.gbrk{margin:8px 0;padding:8px 10px;background:#f0f0f0;border-radius:6px;font-size:13px;color:#666}
+.gridwrap{overflow-x:auto;margin:0 -4px;padding:0 4px;-webkit-overflow-scrolling:touch}
+table.edt{border-collapse:collapse;width:max-content;min-width:100%;font-size:12px}
+.edt th,.edt td{border:1px solid #333;padding:0;text-align:center;background:#fff;vertical-align:middle}
+.edt thead th{background:#444;color:#fff;padding:6px 4px;font-size:12px;white-space:nowrap}
+.edt thead th small{display:block;font-weight:400;font-size:10px;opacity:.9}
+.edt th.dcol{position:sticky;left:0;z-index:2;background:#e8eef6;color:#1f3a5f;padding:6px 8px;min-width:44px}
+.edt thead th.dcol{background:#444;color:#fff}
+.edsec .edt td input[type=text]{display:block;width:118px;min-width:118px;border:0;border-radius:0;padding:12px 4px;font:inherit;font-size:13px;text-align:center;background:#fff;color:#111}
+.edsec .edt td input[type=text]:focus{outline:2px solid #1f3a5f;outline-offset:-2px;background:#f1f6ff}
+.edsec .edt td input[type=text]:not(:placeholder-shown){background:#f7fbff}
+.edt td.brkc{background:#f0f0f0;color:#666;font-weight:700;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:2px;padding:4px 10px}
 .edbar{display:flex;flex-direction:column;gap:8px;padding:10px 14px;background:#fff;border-top:1px solid #d5dde8;max-width:640px;width:100%;margin:0 auto}
 #edmsg{display:none;padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.5}
 #edmsg.warn{background:#fff3cd;border:1px solid #e0c36a;color:#5c4400}
@@ -212,7 +218,7 @@ footer{text-align:center;font-size:12px;margin:18px 0 6px;color:#555}
 
     <div class="edsec">
       <h4>Weekly timetable</h4>
-      <p class="edp small">Open a day and type the subject for each period. Leave a period empty if there is no class. A day with nothing typed is left out. For a lab that takes two periods, type the same lab name in both periods.</p>
+      <p class="edp small">Tap any box in the table and type the subject, just like writing on a paper timetable. Swipe sideways to see all periods. Leave a box empty if there is no class. A day with nothing typed is left out. For a lab that takes two periods, type the same lab name in both boxes.</p>
       <div id="ed-grid"></div>
     </div>
 
@@ -809,18 +815,15 @@ function readSlots(){
 }
 // --- weekly grid (one folding block per day) ---
 function renderGrid(){
-  const g=$("ed-grid");
-  const open=new Set([...g.querySelectorAll("details[open]")].map(x=>x.dataset.day));
-  if(!g.children.length)open.add("Monday");
-  g.innerHTML=DAYS6.map(day=>{
+  const head='<tr><th class="dcol">Day</th>'+ED.slots.map((s,i)=>'<th>P'+(i+1)+(s.s&&s.e?"<small>"+esc(s.s)+"-"+esc(s.e)+"</small>":"")+"</th>").join("")+"</tr>";
+  const body=DAYS6.map((day,r)=>{
     const cells=ED.cells[day]||[];
-    return'<details data-day="'+day+'"'+(open.has(day)?" open":"")+"><summary>"+day+"</summary>"+
-      ED.slots.map((s,i)=>{
-        const tm=s.s&&s.e?" ("+esc(s.s)+"-"+esc(s.e)+")":"";
-        return s.brk?'<div class="gbrk">Period '+(i+1)+tm+": Break</div>":
-          '<label>Period '+(i+1)+tm+'<input type="text" maxlength="40" data-day="'+day+'" data-i="'+i+'" value="'+esc(cells[i])+'" placeholder="Subject (empty = no class)"></label>';
-      }).join("")+"</details>";
+    return'<tr><th class="dcol">'+day.slice(0,3)+"</th>"+ED.slots.map((s,i)=>{
+      if(s.brk)return r===0?'<td class="brkc" rowspan="'+DAYS6.length+'">BREAK</td>':"";     // one tall Break cell, like the real timetable
+      return'<td><input type="text" maxlength="40" placeholder=" " aria-label="'+day+", period "+(i+1)+'" data-day="'+day+'" data-i="'+i+'" value="'+esc(cells[i])+'"></td>';
+    }).join("")+"</tr>";
   }).join("");
+  $("ed-grid").innerHTML='<div class="gridwrap"><table class="edt"><thead>'+head+"</thead><tbody>"+body+"</tbody></table></div>";
 }
 function readCells(){
   $("ed-grid").querySelectorAll("input[data-day]").forEach(inp=>{
