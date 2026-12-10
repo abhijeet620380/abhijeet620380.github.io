@@ -73,9 +73,13 @@ final class Logic {
         }
         return String.join(" / ", names);
     }
+    /** "AE (EX305)" -> "AE". Only subject codes like EX305 are removed; "CRT (SJ)" stays. */
+    static String clean(String cell) {
+        return cell.replaceAll("\\s*\\([A-Z]{2,3}\\d{3}\\)", "").trim();
+    }
     static void setNext(JSONObject d, Logic r, String cell, String when) throws JSONException {
         r.nextTitle = "NEXT · " + when;
-        r.nextName = cell;
+        r.nextName = clean(cell);
         r.nextProf = label(d, cell);
     }
     /** First class on a later day (skips holidays, exams and vacations). */
@@ -108,8 +112,8 @@ final class Logic {
 
         if (exam != null) {
             r.nowTitle = "TODAY";
-            r.nowName = "Exam: ";
-            for (int i = 0; i < exam.length(); i++) r.nowName += (i > 0 ? ", " : "") + exam.getJSONArray(i).getString(0);
+            r.nowName = "Exam day";
+            for (int i = 0; i < exam.length(); i++) r.nowProf += (i > 0 ? ", " : "") + clean(exam.getJSONArray(i).getString(0));
             later(d, now, start, slots, r);
             r.focusTitle = r.nowTitle;
             r.focus = r.nowName;
@@ -117,10 +121,12 @@ final class Logic {
         }
         if (hol == null && key(now).compareTo(start) >= 0 && m != null) {
             int n = Math.min(m.size(), slots.length());
+            boolean hadClass = false;   // a class already finished today
             for (int i = 0; i < n; i++) {
                 long from = at(now, slots.getJSONArray(i).getString(0)), to = at(now, slots.getJSONArray(i).getString(1));
                 String[] c = m.get(i);
-                if (c[0].isEmpty() || t >= to) continue;
+                if (c[0].isEmpty()) continue;
+                if (t >= to) { hadClass = true; continue; }
                 int last = i;
                 while (last + 1 < n && m.get(last + 1) == c) last++;
                 to = at(now, slots.getJSONArray(last).getString(1));
@@ -128,11 +134,11 @@ final class Logic {
                 r.until = r.redraw = on ? to : from;
                 if (on) {
                     r.nowTitle = "NOW · till " + ampm(slots.getJSONArray(last).getString(1));
-                    r.nowName = c[0];
+                    r.nowName = clean(c[0]);
                     r.nowProf = label(d, c[0]);
                     r.timerLabel = "ENDS IN";
                     r.focusTitle = r.nowTitle;
-                    r.focus = c[0];
+                    r.focus = clean(c[0]);
                     boolean found = false;
                     for (int j = last + 1; j < n && !found; j++) {
                         if (m.get(j)[0].isEmpty()) continue;
@@ -141,16 +147,22 @@ final class Logic {
                     }
                     if (!found) later(d, now, start, slots, r);
                 } else {
-                    r.nowName = "Free";
+                    r.nowTitle = "TODAY";
+                    r.nowName = hadClass ? "Break" : "Not started";
                     setNext(d, r, c[0], ampm(slots.getJSONArray(i).getString(0)));
                     r.timerLabel = "STARTS IN";
                     r.focusTitle = r.nextTitle;
-                    r.focus = c[0];
+                    r.focus = clean(c[0]);
                 }
                 return r;
             }
         }
-        r.nowName = hol != null ? "Day off · " + hol : "No more classes";
+        r.nowTitle = "TODAY";
+        if (hol != null && hol.equals("Sunday")) r.nowName = "Sunday off";
+        else if (hol != null) { r.nowName = "Holiday"; r.nowProf = hol; }
+        else if (key(now).compareTo(start) < 0) r.nowName = "Semester not started";
+        else if (m == null) r.nowName = "No classes today";
+        else r.nowName = "Classes over";
         later(d, now, start, slots, r);
         r.focusTitle = r.nextTitle;
         r.focus = r.nextName.isEmpty() ? r.nowName : r.nextName;
