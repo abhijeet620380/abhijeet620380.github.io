@@ -101,6 +101,14 @@ table.edt{border-collapse:collapse;width:max-content;min-width:100%;font-size:12
 #edmsg.warn{background:#fff3cd;border:1px solid #e0c36a;color:#5c4400}
 #edmsg.ok{background:#e8f7ec;border:1px solid #9bd3a8;color:#14532d}
 
+/* ---------- confirm box (used by Reset) ---------- */
+#confirm{display:none;position:fixed;left:0;right:0;top:0;bottom:0;z-index:3000;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:20px}
+#confirm.open{display:flex}
+.cfbox{background:#fff;border-radius:14px;padding:18px;max-width:340px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.cfbox h4{margin:0 0 8px;font-size:17px;color:#1f3a5f}
+.cfbox p{margin:0 0 16px;font-size:14px;line-height:1.5;color:#333}
+.cfbtns{display:flex;gap:10px}.cfbtns button{flex:1}
+
 /* ---------- notice + refresh ---------- */
 #notice{display:none;margin:0 0 10px;padding:8px 12px;background:#fff3cd;border:1px solid #e0c36a;border-radius:6px;font-size:13px;text-align:center}
 #refresh{display:block;margin:0 auto 10px;padding:8px 16px;border:1px solid #888;background:#fff;border-radius:6px;cursor:pointer;font:inherit;font-size:14px}
@@ -167,6 +175,7 @@ footer{text-align:center;font-size:12px;margin:18px 0 6px;color:#555}
   <div class="mh"><span>Menu</span><button id="menuclose" data-ic="x" aria-label="Close menu"></button></div>
   <button class="mi" id="mi-edit" data-ic="edit"><span class="mt">Update timetable<small>Set your own college or branch timetable</small></span></button>
   <button class="mi" id="mi-settings" data-ic="sliders"><span class="mt">Settings<small>Text size</small></span></button>
+  <button class="mi" id="mi-reset" data-ic="reset"><span class="mt">Reset<small>Clear my timetable and settings</small></span></button>
   <a class="mi" href="../privacy.html" data-ic="lock"><span class="mt">Privacy Policy</span></a>
   <div class="mf" id="menuver"></div>
 </nav>
@@ -305,6 +314,15 @@ footer{text-align:center;font-size:12px;margin:18px 0 6px;color:#555}
 </div>
 <div id="toast"></div>
 
+<!-- ===== CONFIRM BOX for Reset ===== -->
+<div id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="cf-title">
+  <div class="cfbox">
+    <h4 id="cf-title">Reset the app?</h4>
+    <p>This deletes your own timetable, sets the text size back to normal and shows the official timetable again. This cannot be undone.</p>
+    <div class="cfbtns"><button type="button" class="btn2" id="cf-no">Cancel</button><button type="button" class="btn3" id="cf-yes">Yes, reset</button></div>
+  </div>
+</div>
+
 <script>
 (()=>{
 /* ================================================================
@@ -336,6 +354,7 @@ const IC={
  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
  activity:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
  trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+ reset:'<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
  plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'
 };
 const ic=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[n]||"")+'</svg>';
@@ -759,7 +778,7 @@ $("menuclose").onclick=hideLayer;
 $("scrim").onclick=hideLayer;
 $("setclose").onclick=hideLayer;
 $("mi-settings").onclick=()=>showLayer("settings");
-document.addEventListener("keydown",e=>{if(e.key==="Escape")hideLayer()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("confirm").classList.remove("open");hideLayer()}});
 
 /* ================================================================
    8. UPDATE TIMETABLE  (Menu > Update timetable)
@@ -996,6 +1015,26 @@ $("ed-del").onclick=async()=>{
     else{clearInterval(timer);DATA=null;$("title").textContent="Connect to the internet once to download the official timetable.";await checkForUpdate(false)}
   }
   dataToForm(null);edStatus();edmsg("Your timetable was deleted.","ok");
+};
+
+/* ================================================================
+   9. RESET (Menu > Reset)
+   Asks first. On "Yes, reset": deletes My timetable, sets the text size back to normal
+   and shows the official timetable again.
+   ================================================================ */
+$("mi-reset").onclick=()=>$("confirm").classList.add("open");
+$("cf-no").onclick=()=>$("confirm").classList.remove("open");
+$("confirm").onclick=e=>{if(e.target===$("confirm"))$("confirm").classList.remove("open")};   // tap outside = cancel
+$("cf-yes").onclick=async()=>{
+  $("confirm").classList.remove("open");
+  CUSTOM=null;try{localStorage.removeItem(CKEY)}catch(e){}
+  delete prefs.mode;delete prefs.textScale;savePrefs();
+  setTextSize(100,false);
+  if(OFFICIAL)applyData(OFFICIAL);
+  else{clearInterval(timer);DATA=null;$("title").textContent="Connect to the internet once to download the official timetable."}
+  hideLayer();
+  toast("Reset done. Showing the official timetable.");
+  checkForUpdate(false);
 };
 
 // register the offline service worker
