@@ -3,9 +3,13 @@ package io.github.abhijeet620380.twa;
 import android.app.*;
 import android.appwidget.*;
 import android.content.*;
+import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.text.SpannableStringBuilder;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 import android.util.SizeF;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -80,10 +84,12 @@ public class NextClassWidget extends AppWidgetProvider {
             r.nextTitle = "";
         }
         v.setTextViewText(R.id.now_title, r.nowTitle);
-        v.setTextViewText(R.id.now_name, r.nowName);
+        boolean slim = layout == R.layout.widget;
+        // Slim strip: teacher goes on the same line as the class, in grey.
+        v.setTextViewText(R.id.now_name, slim ? withProf(r.nowName, r.nowProf) : r.nowName);
         v.setTextViewText(R.id.now_prof, r.nowProf);
         v.setTextViewText(R.id.next_title, r.nextTitle);
-        v.setTextViewText(R.id.next_name, r.nextName);
+        v.setTextViewText(R.id.next_name, slim ? withProf(r.nextName, r.nextProf) : r.nextName);
         v.setTextViewText(R.id.next_prof, r.nextProf);
         v.setTextViewText(R.id.focus_title, r.focusTitle);
         v.setTextViewText(R.id.focus, r.focus);
@@ -99,6 +105,19 @@ public class NextClassWidget extends AppWidgetProvider {
             v.setChronometerCountDown(R.id.timer, true);
         }
         return v;
+    }
+
+    /** "AE (EX305)" in bold white + "  Braj Soni" in grey. */
+    static CharSequence withProf(String name, String prof) {
+        SpannableStringBuilder s = new SpannableStringBuilder(name);
+        s.setSpan(new StyleSpan(Typeface.BOLD), 0, name.length(), 0);
+        String p = prof.replace("Prof. ", "").replace("Dr. ", "");
+        if (!p.isEmpty()) {
+            int a = s.length();
+            s.append("  ").append(p);
+            s.setSpan(new ForegroundColorSpan(0xFF9AA0A6), a, s.length(), 0);
+        }
+        return s;
     }
 
     static String download() {
