@@ -14,15 +14,44 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <title>Class Timetable</title>
+<script>
+/* apply the saved text size right away (see "7. MENU AND SETTINGS" below) */
+try{var _p=JSON.parse(localStorage.getItem("timetable_prefs_v1")||"{}");if(_p&&_p.textScale)document.documentElement.style.setProperty("--ts",_p.textScale/100)}catch(e){}
+</script>
 <style>
 /* ---------- base ---------- */
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f9fcff;color:#111}
-#app{padding:10px;max-width:1100px;margin:auto}
+#app{padding:10px;max-width:1100px;margin:auto;zoom:var(--ts,1)}   /* --ts = text size chosen in Settings (1 = normal) */
 h2{text-align:center;margin:0 0 10px;font-size:16px;line-height:1.5}
 h3{margin:14px 0 6px}
 .muted{color:#666;font-size:12px;text-align:center}
 .hidden{display:none}
+
+/* ---------- top bar, menu and settings (not affected by the text size zoom) ---------- */
+#topbar{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;height:50px;padding:0 6px 0 14px;background:#1f3a5f;color:#fff}
+#topbar b{font-size:17px}
+#menubtn{background:none;border:0;color:#fff;font-size:28px;line-height:1;padding:6px 12px;cursor:pointer}
+#scrim{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:1500}
+#menu,#settings{position:fixed;background:#fff;z-index:1600;visibility:hidden;transition:transform .25s,visibility 0s .25s}
+#menu.open,#settings.open{visibility:visible;transform:none;transition:transform .25s}
+#menu{top:0;right:0;bottom:0;width:78%;max-width:320px;transform:translateX(105%);box-shadow:-4px 0 16px rgba(0,0,0,.25);display:flex;flex-direction:column}
+.mh,.sh{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.mh{padding:14px 16px;background:#1f3a5f;color:#fff;font-size:16px}
+.mh button{background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
+.mi{display:block;width:100%;text-align:left;padding:16px 18px;border:0;border-bottom:1px solid #eee;background:#fff;font:inherit;font-size:16px;color:#111;text-decoration:none;cursor:pointer}
+.mi:active{background:#eef4ff}
+.mf{margin-top:auto;padding:12px 16px;font-size:12px;color:#666}
+#settings{left:0;right:0;bottom:0;max-width:600px;margin:0 auto;padding:16px 18px 24px;border-radius:16px 16px 0 0;transform:translateY(105%);box-shadow:0 -4px 16px rgba(0,0,0,.25)}
+.sh{font-size:17px;margin-bottom:14px}
+.sh button{background:none;border:0;font-size:22px;cursor:pointer;color:#333}
+.slabel{font-weight:700;margin-bottom:8px}.slabel span{float:right;color:#0b4fa8}
+.sctl{display:flex;align-items:center;gap:10px}
+.sctl input{flex:1;height:32px}
+.sctl button,#tsreset{border:1px solid #1f3a5f;background:#fff;color:#1f3a5f;border-radius:8px;font-weight:700;cursor:pointer}
+.sctl button{width:44px;height:40px;font-size:16px}
+#tspv{margin:14px 0 10px;padding:10px 12px;background:#f3f7fc;border:1px solid #dbe5f1;border-radius:8px;font-size:calc(15px * var(--ts,1))}
+#tsreset{padding:8px 14px;font-size:14px}
 
 /* ---------- notice + refresh ---------- */
 #notice{display:none;margin:0 0 10px;padding:8px 12px;background:#fff3cd;border:1px solid #e0c36a;border-radius:6px;font-size:13px;text-align:center}
@@ -81,6 +110,31 @@ footer{text-align:center;font-size:12px;margin:18px 0 6px;color:#555}
 </style>
 </head>
 <body>
+<!-- ===== TOP BAR WITH MENU BUTTON ===== -->
+<div id="topbar"><b>📅 Class Timetable</b><button id="menubtn" aria-label="Open menu">&#9776;</button></div>
+
+<!-- ===== MENU (slides in from the right) ===== -->
+<div id="scrim"></div>
+<nav id="menu" aria-label="Menu">
+  <div class="mh"><span>Menu</span><button id="menuclose" aria-label="Close menu">&#10005;</button></div>
+  <button class="mi" id="mi-settings">⚙️ Settings</button>
+  <a class="mi" href="../privacy.html">🔒 Privacy Policy</a>
+  <div class="mf" id="menuver"></div>
+</nav>
+
+<!-- ===== SETTINGS (slides up from the bottom) ===== -->
+<div id="settings" role="dialog" aria-label="Settings">
+  <div class="sh"><span>⚙️ Settings</span><button id="setclose" aria-label="Close settings">&#10005;</button></div>
+  <div class="slabel">Text size <span id="tsval">100%</span></div>
+  <div class="sctl">
+    <button id="tsminus" aria-label="Smaller text">A&minus;</button>
+    <input type="range" id="tsr" min="80" max="160" step="5" value="100" aria-label="Text size">
+    <button id="tsplus" aria-label="Larger text">A+</button>
+  </div>
+  <div id="tspv">Sample: AE (EX305) — Prof. Braj Soni</div>
+  <button id="tsreset">Reset to normal</button>
+</div>
+
 <div id="app">
   <h2 id="title">Loading timetable...</h2>
   <div id="notice"></div>
@@ -435,6 +489,7 @@ async function loadExtras(){
 function start(){
   buildTimetable();buildAcademic();loadExtras();
   $("upd").textContent="Timetable v"+DATA.version+" · updated "+DATA.updated;
+  $("menuver").textContent="Class Timetable · data v"+DATA.version+" · "+DATA.updated;
   clearInterval(timer);timer=setInterval(tick,1000);tick();
 }
 const toggle=id=>{const e=$(id).style;e.display=e.display==="block"?"none":"block"};
@@ -460,6 +515,51 @@ document.addEventListener("click",ev=>{
   ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
   toast(MSG_NEEDNET);
 },true);
+/* ================================================================
+   7. MENU AND SETTINGS (text size)
+   - Menu button (top right) opens the menu; "Settings" opens the settings sheet.
+   - Text size is saved on the phone (localStorage) and applied with CSS zoom on the page.
+   - The Android back button closes an open menu/settings instead of leaving the app.
+   ================================================================ */
+const PREF_KEY="timetable_prefs_v1";
+function loadPrefs(){try{return JSON.parse(localStorage.getItem(PREF_KEY)||"{}")||{}}catch(e){return{}}}
+const prefs=loadPrefs();
+function setTextSize(pct,save){
+  pct=Math.min(160,Math.max(80,Math.round(pct/5)*5));                    // 80% .. 160%, steps of 5
+  document.documentElement.style.setProperty("--ts",pct/100);
+  $("tsr").value=pct;$("tsval").textContent=pct+"%";
+  if(save!==false){prefs.textScale=pct;try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs))}catch(e){}}
+}
+setTextSize(prefs.textScale||100,false);                                 // show the saved size on the slider
+$("tsr").oninput=e=>setTextSize(+e.target.value);
+$("tsminus").onclick=()=>setTextSize(+$("tsr").value-5);
+$("tsplus").onclick=()=>setTextSize(+$("tsr").value+5);
+$("tsreset").onclick=()=>setTextSize(100);
+
+let layer=null;                                                          // "menu", "settings" or null
+function paintLayer(){
+  $("menu").classList.toggle("open",layer==="menu");
+  $("settings").classList.toggle("open",layer==="settings");
+  $("scrim").style.display=layer?"block":"none";
+}
+function showLayer(name){
+  const had=layer!==null;
+  layer=name;paintLayer();
+  if(!had)history.pushState({layer:1},"");                               // so the back button can close it
+}
+function hideLayer(){
+  if(!layer)return;
+  if(history.state&&history.state.layer)history.back();                  // popstate below does the closing
+  else{layer=null;paintLayer()}
+}
+window.addEventListener("popstate",()=>{layer=null;paintLayer()});
+$("menubtn").onclick=()=>showLayer("menu");
+$("menuclose").onclick=hideLayer;
+$("scrim").onclick=hideLayer;
+$("setclose").onclick=hideLayer;
+$("mi-settings").onclick=()=>showLayer("settings");
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hideLayer()});
+
 // register the offline service worker
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 boot();
