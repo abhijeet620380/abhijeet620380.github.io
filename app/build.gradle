@@ -1,0 +1,20 @@
+plugins { id "com.android.application" }
+android {
+    namespace "io.github.abhijeet620380.twa"
+    compileSdk 36
+    defaultConfig {
+        applicationId "io.github.abhijeet620380.twa"   // MUST equal the package name shown in Play Console
+        minSdk 24
+        targetSdk 36
+        versionCode 10                              // MUST be higher than the last upload
+        versionName "2.0"
+    }
+    signingConfigs { release {
+        storeFile file("../signing.keystore")
+        storePassword System.getenv("STORE_PASSWORD")
+        keyAlias System.getenv("KEY_ALIAS")
+        keyPassword System.getenv("KEY_PASSWORD")
+    } }
+    buildTypes { release { signingConfig signingConfigs.release } }
+}
+dependencies { implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0" }
