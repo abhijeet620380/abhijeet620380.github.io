@@ -3,7 +3,11 @@ package io.github.abhijeet620380.twa;
 import android.app.*;
 import android.appwidget.*;
 import android.content.*;
+import android.os.Build;
+import android.os.Bundle;
 import android.os.SystemClock;
+import android.util.SizeF;
+import android.view.View;
 import android.widget.RemoteViews;
 import java.net.*;
 import java.util.*;
@@ -11,6 +15,7 @@ import java.util.*;
 public class NextClassWidget extends AppWidgetProvider {
     static final String DATA = "https://abhijeet620380.github.io/timetable/timetable.json";
     static final String TICK = "io.github.abhijeet620380.twa.TICK";
+    static final int WIDE = 240, TALL = 120;   // dp: below WIDE = tiny layout, from TALL = full layout
 
     @Override public void onReceive(Context ctx, Intent in) {
         final PendingResult res = goAsync();
@@ -38,24 +43,62 @@ public class NextClassWidget extends AppWidgetProvider {
             }
         }
 
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
-        v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(c, 0,
-                c.getPackageManager().getLaunchIntentForPackage(c.getPackageName()), PendingIntent.FLAG_IMMUTABLE));
+        PendingIntent open = PendingIntent.getActivity(c, 0,
+                c.getPackageManager().getLaunchIntentForPackage(c.getPackageName()), PendingIntent.FLAG_IMMUTABLE);
         Logic r = null;
         try { if (json != null) r = Logic.at(json, Calendar.getInstance()); } catch (Exception ignored) { }
-        v.setTextViewText(R.id.head, r == null ? "Class Timetable" : r.head);
-        v.setTextViewText(R.id.main, r == null ? "Connect to the internet once" : r.main);
-        v.setTextViewText(R.id.sub, r == null ? "" : r.sub);
+
+        if (Build.VERSION.SDK_INT >= 31) {
+            // Android 12+: the home screen picks the right layout itself while you resize.
+            Map<SizeF, RemoteViews> sizes = new HashMap<>();
+            sizes.put(new SizeF(40, 40), build(c, R.layout.widget_tiny, r, open));
+            sizes.put(new SizeF(WIDE, 40), build(c, R.layout.widget, r, open));
+            sizes.put(new SizeF(WIDE, TALL), build(c, R.layout.widget_full, r, open));
+            mgr.updateAppWidget(ids, new RemoteViews(sizes));
+        } else {
+            for (int id : ids) {
+                Bundle o = mgr.getAppWidgetOptions(id);
+                int w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
+                int h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+                int layout = w == 0 ? R.layout.widget : w < WIDE ? R.layout.widget_tiny : h < TALL ? R.layout.widget : R.layout.widget_full;
+                mgr.updateAppWidget(id, build(c, layout, r, open));
+            }
+        }
+
         boolean timed = r != null && r.until > 0;
-        v.setViewVisibility(R.id.timer, timed ? android.view.View.VISIBLE : android.view.View.GONE);
+        if (timed) am.setAndAllowWhileIdle(AlarmManager.RTC, r.redraw + 1000, tick);
+        else if (r != null) am.setAndAllowWhileIdle(AlarmManager.RTC, r.redraw, tick);
+    }
+
+    static RemoteViews build(Context c, int layout, Logic r, PendingIntent open) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), layout);
+        v.setOnClickPendingIntent(R.id.root, open);
+        if (r == null) {
+            r = new Logic();
+            r.nowTitle = r.focusTitle = "CLASS TIMETABLE";
+            r.nowName = r.focus = "Open the app once with internet";
+            r.nextTitle = "";
+        }
+        v.setTextViewText(R.id.now_title, r.nowTitle);
+        v.setTextViewText(R.id.now_name, r.nowName);
+        v.setTextViewText(R.id.now_prof, r.nowProf);
+        v.setTextViewText(R.id.next_title, r.nextTitle);
+        v.setTextViewText(R.id.next_name, r.nextName);
+        v.setTextViewText(R.id.next_prof, r.nextProf);
+        v.setTextViewText(R.id.focus_title, r.focusTitle);
+        v.setTextViewText(R.id.focus, r.focus);
+        v.setTextViewText(R.id.timer_label, r.timerLabel);
+        if (layout == R.layout.widget_full) {
+            v.setViewVisibility(R.id.now_prof, r.nowProf.isEmpty() ? View.GONE : View.VISIBLE);
+            v.setViewVisibility(R.id.next_prof, r.nextProf.isEmpty() ? View.GONE : View.VISIBLE);
+        }
+        boolean timed = r.until > 0;
+        v.setViewVisibility(R.id.timer_box, timed ? View.VISIBLE : View.GONE);
         if (timed) {
             v.setChronometer(R.id.timer, SystemClock.elapsedRealtime() + r.until - System.currentTimeMillis(), null, true);
             v.setChronometerCountDown(R.id.timer, true);
-            am.setAndAllowWhileIdle(AlarmManager.RTC, r.redraw + 1000, tick);
-        } else if (r != null) {
-            am.setAndAllowWhileIdle(AlarmManager.RTC, r.redraw, tick);
         }
-        mgr.updateAppWidget(ids, v);
+        return v;
     }
 
     static String download() {
