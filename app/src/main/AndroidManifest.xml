@@ -23,13 +23,5 @@
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/>
     </receiver>
-    <!-- NEW in 2.15: the "choose colour" screen. widget_info.xml points to it with android:configure. -->
-    <activity android:name="io.github.abhijeet620380.twa.WidgetConfigActivity"
-        android:exported="true"
-        android:theme="@android:style/Theme.DeviceDefault.Light.Dialog">
-      <intent-filter>
-        <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
-      </intent-filter>
-    </activity>
   </application>
 </manifest>
