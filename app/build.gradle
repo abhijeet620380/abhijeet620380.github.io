@@ -6,8 +6,8 @@ android {
         applicationId "io.github.abhijeet620380.twa"   // MUST equal the package name shown in Play Console
         minSdk 24
         targetSdk 36
-        versionCode 11                              // MUST be higher than the last upload
-        versionName "2.25"
+        versionCode 10                              // MUST be higher than the last upload
+        versionName "2.0"
     }
     signingConfigs { release {
         storeFile file("../signing.keystore")
