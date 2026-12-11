@@ -11,6 +11,15 @@ final class Logic {
     String timerLabel = "";               // "ENDS IN" or "STARTS IN"
     long until = 0;   // end/start time for the countdown (0 = none)
     long redraw;      // when the widget must be drawn again
+    String focusProf = "";                // teacher of the single class shown on the 1x1 / 2x1 widgets
+    String headDay = "";                  // "Thu, 10 Dec" for the heading of the schedule-list widget
+
+    // ---- Today's schedule rows (for the 4x3 list widget) ----
+    static final int ROWS_MAX = 12;
+    int rowCount = 0;
+    String[] rowTime = new String[ROWS_MAX], rowName = new String[ROWS_MAX], rowProf = new String[ROWS_MAX];
+    long[] rowEnd = new long[ROWS_MAX];   // end time of the row (used for the live timer on the running row)
+    int[] rowState = new int[ROWS_MAX];   // 0 finished, 1 running, 2 next, 3 later
 
     static String key(Calendar c) {
         return String.format(Locale.US, "%04d-%02d-%02d", c.get(1), c.get(2) + 1, c.get(5));
@@ -71,7 +80,9 @@ final class Logic {
                 if (x.equals("TG") ? cell.equals("TG") : cell.contains(x)) names.add(f.getJSONObject(i).getString("name"));
             }
         }
-        return String.join(" / ", names);
+        StringBuilder sb = new StringBuilder();      // joined by hand: String.join needs Android 8
+        for (String n : names) { if (sb.length() > 0) sb.append(" / "); sb.append(n); }
+        return sb.toString();
     }
     /** "AE (EX305)" -> "AE". Only subject codes like EX305 are removed; "CRT (SJ)" stays. */
     static String clean(String cell) {
@@ -98,6 +109,30 @@ final class Logic {
         }
     }
 
+    /** Fills the schedule rows for today. A lab that spans two slots becomes one row. */
+    static void buildRows(Calendar now, List<String[]> m, JSONArray slots, JSONObject d, Logic r) throws JSONException {
+        long t = now.getTimeInMillis();
+        int n = Math.min(m.size(), slots.length());
+        boolean nextTaken = false;
+        for (int i = 0; i < n && r.rowCount < ROWS_MAX; i++) {
+            String[] c = m.get(i);
+            if (c[0].isEmpty()) continue;
+            if (i > 0 && m.get(i - 1) == c) continue;                 // continuation of a lab already added
+            int last = i;
+            while (last + 1 < n && m.get(last + 1) == c) last++;
+            long from = at(now, slots.getJSONArray(i).getString(0)), to = at(now, slots.getJSONArray(last).getString(1));
+            int k = r.rowCount++;
+            r.rowTime[k] = ampm(slots.getJSONArray(i).getString(0));
+            r.rowName[k] = c[0].equals("LUNCH") ? "Lunch" : clean(c[0]);
+            r.rowProf[k] = c[0].equals("LUNCH") ? "" : label(d, c[0]);
+            r.rowEnd[k] = to;
+            if (t >= to) r.rowState[k] = 0;
+            else if (t >= from) r.rowState[k] = 1;
+            else if (!nextTaken) { r.rowState[k] = 2; nextTaken = true; }
+            else r.rowState[k] = 3;
+        }
+    }
+
     static Logic at(String json, Calendar now) throws JSONException {
         JSONObject d = new JSONObject(json);
         Logic r = new Logic();
@@ -109,6 +144,8 @@ final class Logic {
         String hol = holiday(d, now), start = d.optString("semesterStart", "");
         JSONArray exam = d.getJSONObject("exams").optJSONArray(key(now));
         List<String[]> m = day(d, now);
+        r.headDay = now.getDisplayName(Calendar.DAY_OF_WEEK, Calendar.SHORT, Locale.US) + ", " + now.get(Calendar.DAY_OF_MONTH)
+                + " " + now.getDisplayName(Calendar.MONTH, Calendar.SHORT, Locale.US);
 
         if (exam != null) {
             r.nowTitle = "TODAY";
@@ -117,10 +154,12 @@ final class Logic {
             later(d, now, start, slots, r);
             r.focusTitle = r.nowTitle;
             r.focus = r.nowName;
+            r.focusProf = r.nowProf;
             return r;
         }
         if (hol == null && key(now).compareTo(start) >= 0 && m != null) {
             int n = Math.min(m.size(), slots.length());
+            buildRows(now, m, slots, d, r);
             boolean hadClass = false;   // a class already finished today
             for (int i = 0; i < n; i++) {
                 long from = at(now, slots.getJSONArray(i).getString(0)), to = at(now, slots.getJSONArray(i).getString(1));
@@ -139,6 +178,7 @@ final class Logic {
                     r.timerLabel = "ENDS IN";
                     r.focusTitle = r.nowTitle;
                     r.focus = clean(c[0]);
+                    r.focusProf = r.nowProf;
                     boolean found = false;
                     for (int j = last + 1; j < n && !found; j++) {
                         if (m.get(j)[0].isEmpty()) continue;
@@ -153,6 +193,7 @@ final class Logic {
                     r.timerLabel = "STARTS IN";
                     r.focusTitle = r.nextTitle;
                     r.focus = clean(c[0]);
+                    r.focusProf = r.nextProf;
                 }
                 return r;
             }
@@ -166,6 +207,7 @@ final class Logic {
         later(d, now, start, slots, r);
         r.focusTitle = r.nextTitle;
         r.focus = r.nextName.isEmpty() ? r.nowName : r.nextName;
+        r.focusProf = r.nextName.isEmpty() ? r.nowProf : r.nextProf;
         return r;
     }
 }
