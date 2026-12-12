@@ -15,13 +15,16 @@
         <data android:scheme="https" android:host="abhijeet620380.github.io" android:pathPrefix="/timetable/"/>
       </intent-filter>
     </activity>
-    <receiver android:name=".NextClassWidget" android:exported="true" android:label="Next class">
-      <intent-filter>
-        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
-        <action android:name="android.intent.action.TIME_SET"/>
-        <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
-      </intent-filter>
-      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/>
-    </receiver>
+    <receiver android:name=".NextClassWidget$Full" android:exported="true" android:label="Timetable · Full day"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/wi_full"/></receiver>
+<receiver android:name=".NextClassWidget$Medium" android:exported="true" android:label="Timetable · Now and next"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/wi_med"/></receiver>
+<receiver android:name=".NextClassWidget$Small" android:exported="true" android:label="Timetable · Small"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/wi_small"/></receiver>
+<receiver android:name=".NextClassWidget$Bar1" android:exported="true" android:label="Timetable · Slim light"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/wi_bar1"/></receiver>
+<receiver android:name=".NextClassWidget$Bar2" android:exported="true" android:label="Timetable · Slim dark"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/wi_bar2"/></receiver>
+<receiver android:name=".NextClassWidget$Bar3" android:exported="true" android:label="Timetable · Next class"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/wi_bar3"/></receiver>
+<receiver android:name=".NextClassWidget$Bar4" android:exported="true" android:label="Timetable · Next tiny"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/wi_bar4"/></receiver>
+<receiver android:name=".NextClassWidget$Chips" android:exported="true" android:label="Timetable · Next three"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/wi_chips"/></receiver>
+<receiver android:name=".NextClassWidget$Ring" android:exported="true" android:label="Timetable · Ring countdown"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/wi_ring"/></receiver>
+<receiver android:name=".NextClassWidget$Remain" android:exported="true" android:label="Timetable · Remaining today"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/wi_rem"/></receiver>
+<receiver android:name=".NextClassWidget$Grad" android:exported="true" android:label="Timetable · Gradient"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/wi_grad"/></receiver>
   </application>
 </manifest>
