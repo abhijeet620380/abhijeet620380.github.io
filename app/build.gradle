@@ -7,7 +7,7 @@ android {
         minSdk 24
         targetSdk 36
         versionCode 10                              // MUST be higher than the last upload
-        versionName "2.0"
+        versionName "3.0"
     }
     signingConfigs { release {
         storeFile file("../signing.keystore")
