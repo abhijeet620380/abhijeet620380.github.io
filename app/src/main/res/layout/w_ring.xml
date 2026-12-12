@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="8dp" android:gravity="center">
+<FrameLayout android:layout_width="64dp" android:layout_height="64dp">
+<ProgressBar android:id="@+id/prog" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="match_parent" android:max="100" android:indeterminate="false" android:progressDrawable="@drawable/ring"/>
+<Chronometer android:id="@+id/timer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textStyle="bold" android:textColor="#FDE047" android:layout_gravity="center"/>
+</FrameLayout>
+<TextView android:id="@+id/subj" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" android:textStyle="bold" android:layout_marginTop="4dp"/>
+<TextView android:id="@+id/teach" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" />
+<TextView android:id="@+id/nextl" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end" />
+</LinearLayout>
