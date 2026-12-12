@@ -13,6 +13,7 @@ jobs:
         env: { KEYSTORE_B64: "${{ secrets.KEYSTORE_B64 }}" }
         run: |
           mkdir -p app/src/main/res/mipmap-xxxhdpi
+          python3 gen.py
           curl -fsSL https://abhijeet620380.github.io/timetable/icons/icon-192.png -o app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
           echo "$KEYSTORE_B64" | base64 -d > signing.keystore
       - name: Build
