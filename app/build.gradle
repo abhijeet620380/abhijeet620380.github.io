@@ -1,6 +1,6 @@
 plugins { id "com.android.application" }
 
-def appVersion = 10        // RAISE THIS BY 1 FOR EVERY NEW APK, and put the same number as "appVersion" in timetable.json
+def appVersion = 12      // RAISE THIS BY 1 FOR EVERY NEW APK, and put the same number as "appVersion" in timetable.json
 
 android {
     namespace "io.github.abhijeet620380.twa"
