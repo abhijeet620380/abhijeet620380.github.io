@@ -3,7 +3,7 @@
   <application android:label="Class Timetable" android:icon="@mipmap/ic_launcher">
     <meta-data android:name="asset_statements" android:value='[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"web","site":"https://abhijeet620380.github.io"}}]'/>
     <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity" android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar">
-      <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://abhijeet620380.github.io/timetable/"/>
+      <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://abhijeet620380.github.io/timetable/?appv=${appv}"/>
       <intent-filter>
         <action android:name="android.intent.action.MAIN"/>
         <category android:name="android.intent.category.LAUNCHER"/>
