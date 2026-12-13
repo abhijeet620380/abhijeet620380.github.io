@@ -1,13 +1,17 @@
 plugins { id "com.android.application" }
+
+def appVersion = 10        // RAISE THIS BY 1 FOR EVERY NEW APK, and put the same number as "appVersion" in timetable.json
+
 android {
     namespace "io.github.abhijeet620380.twa"
     compileSdk 36
     defaultConfig {
-        applicationId "io.github.abhijeet620380.twa"   // MUST equal the package name shown in Play Console
+        applicationId "io.github.abhijeet620380.twa"   // must stay the same, or users cannot update
         minSdk 24
         targetSdk 36
-        versionCode 10                              // MUST be higher than the last upload
-        versionName "3.1"
+        versionCode appVersion
+        versionName "2." + appVersion
+        manifestPlaceholders = [appv: appVersion.toString()]  // the app tells the web page its version
     }
     signingConfigs { release {
         storeFile file("../signing.keystore")
