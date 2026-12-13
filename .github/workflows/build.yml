@@ -22,9 +22,11 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle assembleRelease bundleRelease
+      - name: Name the APK for the website
+        run: cp app/build/outputs/apk/release/*.apk Timetable.apk
       - uses: actions/upload-artifact@v4
         with:
           name: timetable-app
           path: |
-            app/build/outputs/apk/release/*.apk
+            Timetable.apk
             app/build/outputs/bundle/release/*.aab
