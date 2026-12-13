@@ -3,17 +3,16 @@ package io.github.abhijeet620380.twa;
 import java.util.*;
 import org.json.*;
 
-/** Same rules as the web page. No Android classes, so it can be tested on a computer. */
+/** Works out what the widgets show. Same rules as the web page. No Android classes, so it can be tested on a computer. */
 final class Logic {
-    static final class Row { String t, s, p, end; int c, st; long from, to; }   // st: 0 done, 1 now, 2 later
-    String msg = "", later = "", day = "";
-    List<Row> rows = new ArrayList<>();
-    Row now, next;
-    long redraw;
+    static final class Row { String t, rg, s, p, end, sh, eh; int c, st; long from, to; boolean lunch, multi; }   // st: 0 done, 1 now, 2 later
+    String msg = "", tag = "", tomHead = "", tomShort = "";
+    List<Row> today = new ArrayList<>(), tom = new ArrayList<>();
+    Row now, next, focus, after, tomFirst;
+    int mode, level;      // mode: 0 class running, 1 waiting for a class today, 2 showing the next working day. level: countdown colour 0 green, 1 orange, 2 red
+    long target, redraw;
 
-    static String key(Calendar c) {
-        return String.format(Locale.US, "%04d-%02d-%02d", c.get(1), c.get(2) + 1, c.get(5));
-    }
+    static String key(Calendar c) { return String.format(Locale.US, "%04d-%02d-%02d", c.get(1), c.get(2) + 1, c.get(5)); }
     static long at(Calendar day, String hm) {
         Calendar c = (Calendar) day.clone();
         String[] p = hm.split(":");
@@ -28,6 +27,11 @@ final class Logic {
         String[] p = hm.split(":");
         int h = Integer.parseInt(p[0]);
         return (h % 12 == 0 ? 12 : h % 12) + ":" + p[1] + (h < 12 ? " AM" : " PM");
+    }
+    /** "14:00","15:20" -> "2:00–3:20 PM" */
+    static String range(String a, String b) {
+        String x = ap(a), y = ap(b);
+        return x.endsWith(y.substring(y.length() - 2)) ? x.substring(0, x.length() - 3) + "–" + y : x + "–" + y;
     }
     /** removes the subject code at the end: "AE (EX305)" -> "AE" */
     static String clean(String s) { return s.replaceAll("\\s*\\([A-Z]{1,5}\\d{0,4}\\)$", "").trim(); }
@@ -74,18 +78,66 @@ final class Logic {
         }
         return String.join(" / ", names);
     }
-    /** "Next: Monday 10:00 AM · AE" = first class of the next working day */
-    static String later(JSONObject d, Calendar now, JSONArray slots, String start) throws JSONException {
-        Calendar c = (Calendar) now.clone();
-        for (int k = 0; k < 21; k++) {   // long enough to skip vacations
-            c.add(Calendar.DATE, 1);
-            List<String[]> nx = day(d, c);
-            if (nx == null || holiday(d, c) != null || key(c).compareTo(start) < 0 || d.getJSONObject("exams").has(key(c))) continue;
-            for (int i = 0; i < nx.size() && i < slots.length(); i++)
-                if (!nx.get(i)[0].isEmpty())
-                    return "Next: " + c.getDisplayName(Calendar.DAY_OF_WEEK, Calendar.LONG, Locale.US) + " " + ap(slots.getJSONArray(i).getString(0)) + " · " + clean(nx.get(i)[0]);
+
+    /** All classes of one day. Two lectures of the same subject in a row become one. */
+    static List<Row> rowsFor(JSONObject d, Calendar c, long t) throws JSONException {
+        List<Row> out = new ArrayList<>();
+        List<String[]> m = day(d, c);
+        if (m == null) return out;
+        JSONArray sl = d.getJSONArray("slots");
+        int n = Math.min(m.size(), sl.length());
+        for (int i = 0; i < n; i++) {
+            String[] cell = m.get(i);
+            if (cell[0].isEmpty() || (i > 0 && m.get(i - 1) == cell)) continue;
+            int last = i;
+            while (last + 1 < n && m.get(last + 1) == cell) last++;
+            Row w = new Row();
+            w.s = clean(cell[0]);
+            w.p = label(d, cell[0]);
+            w.lunch = cell[0].equals("LUNCH");
+            w.c = w.lunch ? 5 : color(w.s);
+            w.sh = sl.getJSONArray(i).getString(0);
+            w.eh = sl.getJSONArray(last).getString(1);
+            w.multi = last > i;
+            Row prev = out.isEmpty() ? null : out.get(out.size() - 1);
+            if (prev != null && !w.lunch && !prev.lunch && prev.s.equals(w.s) && prev.p.equals(w.p) && prev.eh.equals(w.sh)) {
+                prev.eh = w.eh;
+                prev.multi = true;
+                continue;
+            }
+            out.add(w);
         }
-        return "";
+        for (Row w : out) {
+            w.t = ap(w.sh);
+            w.end = ap(w.eh);
+            w.rg = w.multi ? range(w.sh, w.eh) : w.t;
+            w.from = at(c, w.sh);
+            w.to = at(c, w.eh);
+            w.st = t >= w.to ? 0 : t >= w.from ? 1 : 2;
+        }
+        return out;
+    }
+    static Row following(List<Row> l, Row w) {
+        int i = l.indexOf(w);
+        return i >= 0 && i + 1 < l.size() ? l.get(i + 1) : null;
+    }
+    /** the next working day (skips holidays, Sundays and exam days) */
+    static void tomorrow(JSONObject d, Calendar now, long t, String start, Logic r) throws JSONException {
+        Calendar c = (Calendar) now.clone();
+        for (int k = 1; k <= 21; k++) {   // long enough to skip vacations
+            c.add(Calendar.DATE, 1);
+            if (day(d, c) == null || holiday(d, c) != null || key(c).compareTo(start) < 0 || d.getJSONObject("exams").has(key(c))) continue;
+            List<Row> l = rowsFor(d, c, t);
+            Row first = null;
+            for (Row w : l) if (!w.lunch) { first = w; break; }
+            if (first == null) continue;
+            String nm = c.getDisplayName(Calendar.DAY_OF_WEEK, Calendar.LONG, Locale.US);
+            r.tom = l;
+            r.tomFirst = first;
+            r.tomShort = k == 1 ? "TOMORROW" : nm.toUpperCase(Locale.US);
+            r.tomHead = k == 1 ? "TOMORROW · " + nm : nm.toUpperCase(Locale.US);
+            return;
+        }
     }
 
     static Logic at(String json, Calendar now) throws JSONException {
@@ -95,46 +147,34 @@ final class Logic {
         Calendar mid = (Calendar) now.clone();
         mid.add(Calendar.DATE, 1);
         r.redraw = at(mid, "00:01");
-        r.day = now.getDisplayName(Calendar.DAY_OF_WEEK, Calendar.LONG, Locale.US);
-        JSONArray slots = d.getJSONArray("slots");
-        String hol = holiday(d, now), start = d.optString("semesterStart", "");
+        String start = d.optString("semesterStart", ""), hol = holiday(d, now);
         JSONArray exam = d.getJSONObject("exams").optJSONArray(key(now));
-        List<String[]> m = day(d, now);
-
         if (exam != null) {
             StringBuilder b = new StringBuilder("Exam today: ");
             for (int i = 0; i < exam.length(); i++) b.append(i > 0 ? ", " : "").append(clean(exam.getJSONArray(i).getString(0)));
             r.msg = b.toString();
-            r.later = later(d, now, slots, start);
-            return r;
+        } else if (hol != null) r.msg = "Day off: " + hol;
+        else if (key(now).compareTo(start) < 0) r.msg = "Classes start soon";
+        else {
+            r.today = rowsFor(d, now, t);
+            r.msg = r.today.isEmpty() ? "No classes today" : "All classes done";
         }
-        if (hol == null && key(now).compareTo(start) >= 0 && m != null) {
-            int n = Math.min(m.size(), slots.length());
-            for (int i = 0; i < n; i++) {
-                String[] c = m.get(i);
-                if (c[0].isEmpty() || (i > 0 && m.get(i - 1) == c)) continue;
-                int last = i;
-                while (last + 1 < n && m.get(last + 1) == c) last++;
-                Row w = new Row();
-                w.s = clean(c[0]);
-                w.p = label(d, c[0]);
-                w.c = c[0].equals("LUNCH") ? 5 : color(w.s);
-                w.t = ap(slots.getJSONArray(i).getString(0));
-                w.end = ap(slots.getJSONArray(last).getString(1));
-                w.from = at(now, slots.getJSONArray(i).getString(0));
-                w.to = at(now, slots.getJSONArray(last).getString(1));
-                w.st = t >= w.to ? 0 : t >= w.from ? 1 : 2;
-                r.rows.add(w);
-                if (w.st == 1) r.now = w;
-                else if (w.st == 2 && r.next == null) r.next = w;
-            }
+        for (Row w : r.today) {
+            if (w.st == 1) r.now = w;
+            else if (w.st == 2 && r.next == null) r.next = w;
         }
-        if (r.now != null) r.redraw = Math.min(r.redraw, r.now.to);
-        else if (r.next != null) r.redraw = Math.min(r.redraw, r.next.from);
-        if (r.now == null && r.next == null) {
-            r.msg = hol != null ? "Day off: " + hol : key(now).compareTo(start) < 0 ? "Classes start soon" : r.rows.isEmpty() ? "No classes today" : "All classes done";
-            r.later = later(d, now, slots, start);
+        if (r.next == null) tomorrow(d, now, t, start, r);
+        if (r.now != null) {
+            r.mode = 0; r.focus = r.now; r.after = r.next; r.tag = "NOW · ends " + r.now.end; r.target = r.now.to;
+        } else if (r.next != null) {
+            r.mode = 1; r.focus = r.next; r.after = following(r.today, r.next); r.tag = "NEXT · starts " + r.next.t; r.target = r.next.from;
+        } else {
+            r.mode = 2; r.focus = r.tomFirst; r.tag = r.tomHead;
+            if (r.tomFirst != null) { r.after = following(r.tom, r.tomFirst); r.target = r.tomFirst.from; }
         }
+        long rem = r.target - t;
+        r.level = rem > 600000 ? 0 : rem > 300000 ? 1 : 2;
+        if (r.mode < 2) for (long s : new long[]{r.target, r.target - 600000, r.target - 300000}) if (s > t) r.redraw = Math.min(r.redraw, s);
         return r;
     }
 }
