@@ -1067,9 +1067,15 @@ $("cf-yes").onclick=async()=>{
 };
 
 // register the offline service worker
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+// updateViaCache:"none" = the phone always asks the server for the newest sw.js, so a new version is found sooner.
+// reg.update() runs each time the app comes back to the screen, so students get your changes without waiting.
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg.update().catch(()=>{})});
+}).catch(()=>{});
 boot();
 })();
 </script>
+<!-- extra script: timetable/appnote.js (loaded after the main script; if the file is missing the page still works) -->
+<script src="appnote.js"></script>
 </body>
 </html>
