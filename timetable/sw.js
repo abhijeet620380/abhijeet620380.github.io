@@ -6,7 +6,7 @@
   - everything else : saved copy first, refreshed in the background (this makes the app open instantly)
   Change CACHE name (v6 -> v7) whenever you change index.html/icons so phones fetch the new files.
 */
-const CACHE = "timetable-shell-v6";
+const CACHE = "timetable-shell-v7";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", e => {
