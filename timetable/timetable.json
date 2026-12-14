@@ -1,8 +1,12 @@
 {
   "_help": "EDIT THIS FILE TO CHANGE THE TIMETABLE. Keep the quotes, commas and brackets exactly. After editing, bump 'version' by 1 so students see an 'updated' notice.",
 
-  "version": 3,
-  "updated": "2026-12-09",
+  "version": 4,
+  "updated": "2026-12-14",
+
+  "_app": "appVersion = the number of the newest APK uploaded as Timetable.apk (the same number as 'appVersion' in app/build.gradle). Apps with a lower number show a red 'new version' notice. appUrl = where users download it.",
+  "appVersion": 10,
+  "appUrl": "https://abhijeet620380.github.io/Timetable.apk",
 
   "institute": "Oriental Institute of Science & Technology, Bhopal",
   "branch": "EX",
